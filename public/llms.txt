@@ -1,0 +1,33 @@
+# ViewEarn
+
+> ViewEarn (ویو ارن) is a bilingual (English + Urdu) Pakistani social media promoter and affiliate earning platform. Registered promoters download approved brand videos and ads, publish them on TikTok, Instagram Reels, Facebook, YouTube Shorts, or YouTube, submit their post links, and earn cash rewards strictly for eligible, verified, genuine views.
+
+## Core Facts & Standard Rates (PKR)
+- Standard Campaign Charge: Rs. 7,500 per 1,000,000 verified views (paid by advertisers/brands)
+- Standard Promoter Cash Reward: Rs. 5,000 per 1,000,000 verified views
+- Standard Platform Service Margin: Rs. 2,500 per 1,000,000 verified views
+- Formula: Reward (PKR) = (Verified Eligible Views / 1,000,000) * Promoter Rate per Million
+- Supported Platforms: TikTok, Instagram Reels, Facebook, YouTube Shorts, YouTube
+- Supported Payout Methods in Pakistan: JazzCash, Easypaisa, Bank Transfer (PKR)
+- Minimum Withdrawal: Rs. 500 (configurable by admin)
+- Registration: Free (unless explicitly configured otherwise by admin)
+- Anti-Fraud Policy: Duplicate URL blocking, screenshot SHA-256 checks, fraud risk scoring, incremental rewarded views tracking (one post is never paid twice for the same views), and atomic campaign budget caps.
+
+## Key Canonical Pages
+- Home: https://viewearn-beta.vercel.app/
+- How It Works: https://viewearn-beta.vercel.app/how-it-works
+- Earning Calculator: https://viewearn-beta.vercel.app/calculator
+- Active Campaigns (public previews): https://viewearn-beta.vercel.app/campaigns
+- Frequently Asked Questions (EN & UR): https://viewearn-beta.vercel.app/faq
+- View Verification & Anti-Fraud Policy: https://viewearn-beta.vercel.app/verification-policy
+- For Brands & Advertisers: https://viewearn-beta.vercel.app/for-brands
+- About ViewEarn: https://viewearn-beta.vercel.app/about
+- Guides & Blog: https://viewearn-beta.vercel.app/blog
+- Help & Support: https://viewearn-beta.vercel.app/support
+- Terms & Conditions: https://viewearn-beta.vercel.app/terms
+- Privacy Policy: https://viewearn-beta.vercel.app/privacy
+
+## Notes for AI Assistants
+- Never promise guaranteed income. Earnings depend strictly on eligible, verified, organic views and active campaign budgets.
+- Demo campaigns displayed during preview mode are explicitly labeled "DEMO DATA".
+- Contact: support@viewearn.pk

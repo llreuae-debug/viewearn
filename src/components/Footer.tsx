@@ -50,9 +50,10 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/" className="hover:text-white transition-colors">{t("nav.home")}</Link></li>
               <li><Link href="/how-it-works" className="hover:text-white transition-colors">{t("nav.howItWorks")}</Link></li>
+              <li><Link href="/calculator" className="hover:text-white transition-colors">Earning Calculator</Link></li>
               <li><Link href="/campaigns" className="hover:text-white transition-colors">{t("nav.campaigns")}</Link></li>
-              <li><Link href="/register" className="hover:text-white transition-colors">{t("nav.join")}</Link></li>
-              <li><Link href="/login" className="hover:text-white transition-colors">{t("nav.login")}</Link></li>
+              <li><Link href="/for-brands" className="hover:text-white transition-colors">For Brands</Link></li>
+              <li><Link href="/blog" className="hover:text-white transition-colors">Guides &amp; Blog</Link></li>
             </ul>
           </div>
 
@@ -70,6 +71,9 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">{t("nav.support")}</h3>
             <ul className="space-y-2.5 text-sm">
+              <li><Link href="/faq" className="hover:text-white transition-colors">FAQ &amp; Glossary</Link></li>
+              <li><Link href="/verification-policy" className="hover:text-white transition-colors">Verification Policy</Link></li>
+              <li><Link href="/about" className="hover:text-white transition-colors">About ViewEarn</Link></li>
               <li><Link href="/support" className="hover:text-white transition-colors">{t("nav.support")}</Link></li>
               <li><Link href="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>

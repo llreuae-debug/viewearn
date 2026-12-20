@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { FloatingHelpWidget } from "@/components/FloatingHelpWidget";
+import { JsonLd, SITE_URL, organizationSchema, websiteSchema } from "@/components/JsonLd";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -33,9 +34,63 @@ const notoNaskh = Noto_Naskh_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "ViewEarn — Promote. Get Views. Earn Money.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "ViewEarn — Social Media Promoter Platform Pakistan | Earn for Verified Views",
+    template: "%s | ViewEarn",
+  },
   description:
-    "Pakistan's bilingual (English & Urdu) social media promoter & affiliate earning platform. Download approved brand videos, publish on TikTok, Instagram Reels, Facebook, and YouTube, and earn Rs. 5,000 per 1 Million verified views.",
+    "Download approved videos, share them on TikTok, Instagram Reels, Facebook, or YouTube, submit your post link, and earn Rs. 5,000 per 1 Million verified views. Free to join in English & Urdu.",
+  keywords: [
+    "ViewEarn",
+    "social media promoter Pakistan",
+    "earn money online Pakistan",
+    "TikTok earning Pakistan",
+    "Instagram Reels earning",
+    "YouTube Shorts earning Pakistan",
+    "affiliate marketing Pakistan",
+    "JazzCash earning",
+    "Easypaisa earning",
+    "آن لائن کمائی پاکستان",
+    "ویڈیو شیئر کر کے پیسے کمائیں",
+  ],
+  alternates: {
+    canonical: "/",
+    languages: {
+      "en-PK": "/",
+      "ur-PK": "/?lang=ur",
+      "x-default": "/",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_PK",
+    alternateLocale: ["ur_PK"],
+    url: SITE_URL,
+    siteName: "ViewEarn",
+    title: "ViewEarn — Promote Content. Generate Views. Earn Real Money.",
+    description:
+      "Earn Rs. 5,000 per 1 Million verified views by promoting approved brand videos across TikTok, Instagram Reels, Facebook & YouTube.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "ViewEarn — Promote. Get Views. Earn Money." }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ViewEarn — Promote. Get Views. Earn Money.",
+    description:
+      "Pakistan's transparent social media promoter network. Earn Rs. 5,000 per 1M verified views. Withdraw via JazzCash, Easypaisa & Bank.",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default function RootLayout({
@@ -50,6 +105,7 @@ export default function RootLayout({
       className={`${jakarta.variable} ${jetbrains.variable} ${notoUrdu.variable} ${notoNaskh.variable}`}
     >
       <body className="font-[family-name:var(--font-jakarta)] bg-[#F6F8FC] text-[#0F172A] min-h-screen antialiased transition-colors">
+        <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <LanguageProvider>
           {children}
           <FloatingHelpWidget />

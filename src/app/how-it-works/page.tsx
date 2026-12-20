@@ -1,12 +1,39 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EarningCalculator } from "@/components/EarningCalculator";
+import { JsonLd } from "@/components/JsonLd";
 import { ShieldCheck, Download, Share2, CheckCircle2, Wallet, AlertTriangle } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "How It Works — Promote Videos & Earn PKR for Verified Views",
+  description:
+    "Step-by-step guide to earning on ViewEarn: register free, download approved videos, publish on TikTok/Reels/YouTube, submit your link, verify views, and withdraw via JazzCash or Easypaisa.",
+  alternates: {
+    canonical: "/how-it-works",
+    languages: { "en-PK": "/how-it-works", "ur-PK": "/how-it-works?lang=ur", "x-default": "/how-it-works" },
+  },
+};
 
 export default function HowItWorksPage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          name: "How to Earn Money on ViewEarn by Promoting Approved Videos",
+          description: "Four simple steps to earn PKR rewards for verified social media views.",
+          step: [
+            { "@type": "HowToStep", position: 1, name: "Register Free", text: "Create a free ViewEarn promoter account and add your social media links and PKR payout method." },
+            { "@type": "HowToStep", position: 2, name: "Download Approved Videos", text: "Open the Promotion Center and download approved 9:16 reels, square clips, banners, and hashtags." },
+            { "@type": "HowToStep", position: 3, name: "Publish & Submit Link", text: "Publish on TikTok, Instagram Reels, Facebook, or YouTube and submit your public post URL." },
+            { "@type": "HowToStep", position: 4, name: "Verify Views & Withdraw", text: "After eligible organic views are verified, withdraw PKR rewards via JazzCash, Easypaisa, or Bank Transfer." },
+          ],
+        }}
+      />
       <Navbar />
 
       <section className="bg-[#081020] text-white py-16">
@@ -22,6 +49,7 @@ export default function HowItWorksPage() {
       </section>
 
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14 w-full">
+        <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "How It Works", path: "/how-it-works" }]} />
         {/* Steps */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[
