@@ -4,6 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EarningCalculator } from "@/components/EarningCalculator";
+import { MultiModelCalculator } from "@/components/MultiModelCalculator";
 import { JsonLd, faqSchema } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
@@ -77,6 +78,8 @@ export default function CalculatorPage() {
         </div>
 
         <EarningCalculator />
+
+        <MultiModelCalculator />
 
         <section className="space-y-4">
           <h2 className="text-2xl font-extrabold text-slate-900">Common Calculation Questions</h2>

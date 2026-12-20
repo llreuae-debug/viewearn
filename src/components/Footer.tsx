@@ -103,6 +103,8 @@ export function Footer() {
                 { href: "/advertiser/dashboard", label: "Advertiser Dashboard" },
                 { href: "/dashboard", label: t("portal.dashboard") },
                 { href: "/promotion-center", label: t("portal.promoCenter") },
+                { href: "/coaching", label: "Coaching Center" },
+                { href: "/levels", label: "Creator Levels" },
                 { href: "/wallet", label: t("portal.wallet") },
                 { href: "/activate", label: "Activate Membership" },
               ].map((item) => (
