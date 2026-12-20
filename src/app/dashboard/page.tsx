@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PortalShell } from "@/components/PortalShell";
+import { PublisherLivePostsPanel } from "@/components/PublisherLivePostsPanel";
 import { formatPkr, formatViews } from "@/lib/calculations";
 import {
   Wallet,
@@ -325,6 +326,9 @@ export default function DashboardPage() {
               </table>
             </div>
           </div>
+
+          {/* Multi-Post 30-Day Live Views Panel */}
+          <PublisherLivePostsPanel />
         </div>
       )}
     </PortalShell>

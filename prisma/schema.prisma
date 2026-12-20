@@ -497,3 +497,102 @@ model AdminPasswordHistory {
 
   @@index([adminId])
 }
+
+model AdPost {
+  id                   String          @id @default(cuid())
+  displayId            String          @unique // AP-YYYY-######
+  advertiserDisplayId  String          // ADV-######
+  advertiserId         String?
+  title                String
+  titleUr              String?
+  description          String          @default("")
+  caption              String          @default("")
+  hashtags             String          @default("")
+  trackingTag          String          @unique // #APYYYY######
+  creativeUrl          String?
+  platforms            String[]
+  targetViews          Int
+  rateChargePerMillion Float           @default(7500)
+  rateRewardPerMillion Float           @default(5000)
+  prepaidPkr           Float           @default(0)
+  reservedPkr          Float           @default(0)
+  chargedPkr           Float           @default(0)
+  refundedPkr          Float           @default(0)
+  invoiceRef           String?
+  publishDeadline      DateTime?
+  status               String          @default("PENDING_APPROVAL") // DRAFT, AWAITING_PAYMENT, PENDING_APPROVAL, LIVE, ON_HOLD, TARGET_REACHED, COMPLETED, REJECTED
+  reviewNote           String?
+  publisherPosts       PublisherPost[]
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  @@index([advertiserDisplayId])
+  @@index([status])
+}
+
+model PublisherPost {
+  id                   String             @id @default(cuid())
+  displayId            String             @unique // PP-YYYY-######
+  publisherDisplayId   String?            // PUB-######
+  publisherId          String?
+  adPostId             String
+  adPost               AdPost             @relation(fields: [adPostId], references: [id], onDelete: Cascade)
+  adPostDisplayId      String             // AP-YYYY-######
+  advertiserDisplayId  String             // ADV-######
+  platform             String             // TIKTOK, INSTAGRAM, FACEBOOK, YOUTUBE_SHORTS, YOUTUBE
+  postUrl              String
+  normalizedUrl        String             @unique
+  username             String             @default("")
+  publishedAt          DateTime?
+  status               String             @default("UNDER_REVIEW") // SUBMITTED, UNDER_REVIEW, IN_WINDOW, UNLOCKED, PAID, REJECTED, NEEDS_INFO, WITHDRAWN
+  windowDays           Int                @default(30)
+  windowStart          DateTime?
+  windowEnd            DateTime?
+  baselineViews        Int                @default(0)
+  latestPlatformViews  Int                @default(0)
+  finalVerifiedViews   Int                @default(0)
+  excludedViews        Int                @default(0)
+  excludedReason       String?
+  estimatedRewardPkr   Float              @default(0)
+  finalRewardPkr       Float              @default(0)
+  unlockAt             DateTime?
+  sourceLabel          String             @default("Manual proof")
+  lastCheckedAt        DateTime?
+  notes                String?
+  snapshots            PostViewSnapshot[]
+  events               PostEvent[]
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([adPostDisplayId])
+  @@index([advertiserDisplayId])
+  @@index([publisherId, status])
+}
+
+model PostViewSnapshot {
+  id              String        @id @default(cuid())
+  publisherPostId String
+  publisherPost   PublisherPost @relation(fields: [publisherPostId], references: [id], onDelete: Cascade)
+  takenAt         DateTime      @default(now())
+  platformViews   Int           @default(0)
+  verifiedViews   Int           @default(0)
+  excludedViews   Int           @default(0)
+  source          String        @default("manual") // api, public, manual, admin
+  fraudScore      Int           @default(0)
+  notes           String?
+  adjustedBy      String?
+
+  @@index([publisherPostId, takenAt])
+}
+
+model PostEvent {
+  id              String        @id @default(cuid())
+  publisherPostId String
+  publisherPost   PublisherPost @relation(fields: [publisherPostId], references: [id], onDelete: Cascade)
+  eventType       String
+  actor           String?
+  reason          String?
+  createdAt       DateTime      @default(now())
+
+  @@index([publisherPostId, createdAt])
+}

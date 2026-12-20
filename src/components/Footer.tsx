@@ -70,6 +70,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/faq" className="hover:text-white transition-colors">FAQ &amp; Glossary</Link></li>
               <li><Link href="/verification-policy" className="hover:text-white transition-colors">Verification Policy</Link></li>
+              <li><Link href="/transparency" className="hover:text-white transition-colors">Transparency Center</Link></li>
               <li><Link href="/about" className="hover:text-white transition-colors">About ViewEarn</Link></li>
               <li><Link href="/support" className="hover:text-white transition-colors">{t("nav.support")}</Link></li>
               <li><Link href="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>

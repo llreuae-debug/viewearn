@@ -1,332 +1,480 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { PortalShell } from "@/components/PortalShell";
-import { calculateRewardPkr, formatPkr } from "@/lib/calculations";
-import { CheckCircle2, UploadCloud, ShieldAlert } from "lucide-react";
+import { CopyIdBadge } from "@/components/CopyIdBadge";
+import {
+  DEMO_AD_POSTS,
+  type DemoAdPost,
+  detectPlatformFromUrl,
+} from "@/lib/marketplace";
+import {
+  Plus,
+  Trash2,
+  CheckCircle2,
+  AlertTriangle,
+  Search,
+  Send,
+  Sparkles,
+  ExternalLink,
+} from "lucide-react";
 
-interface CampaignOption {
-  id: string;
-  title: string;
-  brandName: string;
-  allowedPlatforms: string[];
-  promoterRewardPerMillion: number;
-  maxPayableViewsPerPost: number;
-  remainingBudgetPkr: number;
+interface PostRow {
+  localId: string;
+  postUrl: string;
+  username: string;
+  publishedDate: string;
+  initialViews: string;
+  note: string;
 }
 
-function SubmitPostFormInner() {
-  const searchParams = useSearchParams();
-  const initialCampaignId = searchParams.get("campaignId") || "";
+function makeRow(idx: number): PostRow {
+  return {
+    localId: `row-${Date.now()}-${idx}`,
+    postUrl: "",
+    username: "",
+    publishedDate: new Date().toISOString().slice(0, 10),
+    initialViews: "0",
+    note: "",
+  };
+}
 
-  const [campaigns, setCampaigns] = useState<CampaignOption[]>([]);
-  const [campaignId, setCampaignId] = useState(initialCampaignId);
-  const [platform, setPlatform] = useState("TIKTOK");
-  const [postUrl, setPostUrl] = useState("");
-  const [socialUsername, setSocialUsername] = useState("");
-  const [initialViews, setInitialViews] = useState("10000");
-  const [publishedAt, setPublishedAt] = useState(new Date().toISOString().slice(0, 10));
-  const [notes, setNotes] = useState("");
-  const [screenshotUrl, setScreenshotUrl] = useState("");
-  const [uploading, setUploading] = useState(false);
+export default function SubmitPostPage() {
+  const [lookupQuery, setLookupQuery] = useState("");
+  const [adPosts, setAdPosts] = useState<DemoAdPost[]>(DEMO_AD_POSTS);
+  const [selectedAd, setSelectedAd] = useState<DemoAdPost>(DEMO_AD_POSTS[0]);
+  const [bulkText, setBulkText] = useState("");
+  const [showPasteBox, setShowPasteBox] = useState(false);
+
+  const [rows, setRows] = useState<PostRow[]>([makeRow(1)]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ submissionCode: string; statusLabel: string; message: string } | null>(null);
+  const [result, setResult] = useState<{
+    message: string;
+    created: Array<{
+      displayId: string;
+      adPostId: string;
+      advertiserId: string;
+      platform: string;
+      postUrl: string;
+      status: string;
+    }>;
+    errors: Array<{ index: number; postUrl: string; error: string }>;
+  } | null>(null);
 
   useEffect(() => {
-    fetch("/api/campaigns")
-      .then((r) => r.json())
-      .then((d) => {
-        const list: CampaignOption[] = d.campaigns || [];
-        setCampaigns(list);
-        if (!initialCampaignId && list.length > 0) {
-          setCampaignId(list[0].id);
-          setPlatform(list[0].allowedPlatforms[0] || "TIKTOK");
-        } else if (initialCampaignId) {
-          const found = list.find((x) => x.id === initialCampaignId);
-          if (found) setPlatform(found.allowedPlatforms[0] || "TIKTOK");
-        }
-      });
-  }, [initialCampaignId]);
+    const q = lookupQuery.trim();
+    const timer = setTimeout(() => {
+      fetch(`/api/ads/lookup${q ? `?id=${encodeURIComponent(q)}` : ""}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (Array.isArray(d.adPosts) && d.adPosts.length > 0) {
+            setAdPosts(d.adPosts);
+          }
+        })
+        .catch(() => {});
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [lookupQuery]);
 
-  const selectedCampaign = campaigns.find((c) => c.id === campaignId);
+  function updateRow(localId: string, patch: Partial<PostRow>) {
+    setRows((prev) => prev.map((r) => (r.localId === localId ? { ...r, ...patch } : r)));
+  }
 
-  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    setError("");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) setError(data.error || "Screenshot upload failed.");
-      else setScreenshotUrl(data.url);
-    } catch {
-      setError("Failed to upload screenshot.");
-    } finally {
-      setUploading(false);
-    }
+  function removeRow(localId: string) {
+    setRows((prev) => (prev.length > 1 ? prev.filter((r) => r.localId !== localId) : prev));
+  }
+
+  function handlePasteImport() {
+    const lines = bulkText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, 50);
+    if (lines.length === 0) return;
+
+    const imported: PostRow[] = lines.map((url, idx) => {
+      const check = detectPlatformFromUrl(url);
+      return {
+        localId: `paste-${Date.now()}-${idx}`,
+        postUrl: url,
+        username: check.username || "",
+        publishedDate: new Date().toISOString().slice(0, 10),
+        initialViews: "0",
+        note: "",
+      };
+    });
+
+    setRows(imported);
+    setBulkText("");
+    setShowPasteBox(false);
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setSubmitting(true);
+
     try {
-      const res = await fetch("/api/submissions", {
+      const res = await fetch("/api/publisher/posts/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          campaignId,
-          platform,
-          postUrl,
-          socialUsername,
-          screenshotUrl,
-          initialViews: Number(initialViews) || 0,
-          publishedAt,
-          notes,
+          rows: rows.map((r) => ({
+            postUrl: r.postUrl.trim(),
+            adPostId: selectedAd.displayId,
+            advertiserId: selectedAd.advertiserId,
+            username: r.username.trim(),
+            publishedDate: r.publishedDate,
+            initialViews: Number(r.initialViews) || 0,
+            note: r.note.trim(),
+          })),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Submission failed.");
-      } else {
-        setResult({
-          submissionCode: data.submission.submissionCode,
-          statusLabel: data.statusLabel,
-          message: data.message,
-        });
+        setError(data.error || "Some links could not be submitted. Please check the rows below.");
+        setSubmitting(false);
+        return;
       }
+
+      setResult({
+        message: data.message,
+        created: data.created || [],
+        errors: data.errors || [],
+      });
     } catch {
-      setError("Network error while submitting post.");
+      setError("Network error while submitting post links.");
     } finally {
       setSubmitting(false);
     }
   }
 
-  const estReward = selectedCampaign
-    ? calculateRewardPkr(
-        Math.min(Number(initialViews) || 0, selectedCampaign.maxPayableViewsPerPost),
-        selectedCampaign.promoterRewardPerMillion
-      )
-    : 0;
-
-  if (result) {
-    return (
-      <div className="max-w-2xl mx-auto rounded-2xl bg-white border border-slate-200 p-8 space-y-5 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-8 h-8" />
-        </div>
-        <div>
-          <span className="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
-            Status: {result.statusLabel}
-          </span>
-          <h2 className="text-2xl font-extrabold text-slate-900 mt-3">Promotional Post Submitted</h2>
-          <p className="text-sm text-slate-600 mt-1.5">{result.message}</p>
-          <p className="text-xs font-mono text-slate-500 mt-2">
-            Reference Code: <strong className="text-slate-900">{result.submissionCode}</strong>
-          </p>
-        </div>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link
-            href="/submissions"
-            className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700"
-          >
-            Track My Submissions
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              setResult(null);
-              setPostUrl("");
-              setScreenshotUrl("");
-              setNotes("");
-            }}
-            className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
-          >
-            Submit Another Post
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-6">
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-xs text-amber-900">
-          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+    <PortalShell title="Add Post Links">
+      <div className="max-w-5xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <strong>Verification Rule:</strong> Duplicate post URLs are blocked automatically. Earnings are credited strictly on eligible, verified views after administrator review — not raw submitted view counts.
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#0A5CD6] border border-blue-200 mb-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              Multi-Post Link Submission · 30-Day Tracking Window
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#071B4D]">
+              Add Post Links
+            </h1>
+            <p className="text-sm text-[#5B6B8C]">
+              Enter an <strong>Advertiser ID</strong> (e.g. <code className="font-mono">ADV-100245</code>) or <strong>Ad Post ID</strong> (e.g. <code className="font-mono">AP-2026-000123</code>), then add one or many social post links.
+            </p>
           </div>
+          <Link href="/dashboard" className="text-xs font-bold text-[#0A5CD6] hover:underline whitespace-nowrap">
+            ← Back to Dashboard
+          </Link>
         </div>
 
-        {error && (
-          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        {result ? (
+          <div className="rounded-3xl bg-white border border-green-200 shadow-sm p-6 sm:p-8 space-y-5">
+            <div className="text-center space-y-2">
+              <CheckCircle2 className="w-11 h-11 text-[#1FA32A] mx-auto" />
+              <h2 className="text-xl font-extrabold text-[#071B4D]">Submitted — Under Review</h2>
+              <p className="text-sm text-slate-600">{result.message}</p>
+            </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Select Active Campaign *</label>
-              <select
-                required
-                value={campaignId}
-                onChange={(e) => {
-                  setCampaignId(e.target.value);
-                  const found = campaigns.find((c) => c.id === e.target.value);
-                  if (found && !found.allowedPlatforms.includes(platform)) {
-                    setPlatform(found.allowedPlatforms[0] || "TIKTOK");
-                  }
-                }}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {campaigns.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title} ({formatPkr(c.promoterRewardPerMillion)}/1M • Rem: {formatPkr(c.remainingBudgetPkr)})
-                  </option>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 border-y border-slate-200 text-[#071B4D]">
+                    <th className="py-2.5 px-3 text-start font-bold">Publisher Post ID</th>
+                    <th className="py-2.5 px-3 text-start font-bold">Linked Ad Post · Advertiser</th>
+                    <th className="py-2.5 px-3 text-start font-bold">Platform</th>
+                    <th className="py-2.5 px-3 text-start font-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {result.created.map((c) => (
+                    <tr key={c.displayId}>
+                      <td className="py-2.5 px-3"><CopyIdBadge id={c.displayId} /></td>
+                      <td className="py-2.5 px-3">
+                        <div className="flex flex-wrap gap-1.5">
+                          <CopyIdBadge id={c.adPostId} />
+                          <CopyIdBadge id={c.advertiserId} />
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-3 font-semibold text-slate-700">{c.platform}</td>
+                      <td className="py-2.5 px-3">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                          Under review
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {result.errors.length > 0 && (
+              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 space-y-1">
+                <p className="font-bold">Skipped rows ({result.errors.length}):</p>
+                {result.errors.map((er) => (
+                  <p key={er.index}>Row {er.index + 1}: {er.postUrl} — {er.error}</p>
                 ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Social Media Platform *</label>
-              <select
-                required
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {(selectedCampaign?.allowedPlatforms || ["TIKTOK", "INSTAGRAM_REELS", "FACEBOOK", "YOUTUBE_SHORTS", "YOUTUBE"]).map(
-                  (pl) => (
-                    <option key={pl} value={pl}>
-                      {pl.replace(/_/g, " ")}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Social Media Username *</label>
-              <input
-                type="text"
-                required
-                value={socialUsername}
-                onChange={(e) => setSocialUsername(e.target.value)}
-                placeholder="@yourhandle"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Published Post URL *</label>
-              <input
-                type="url"
-                required
-                value={postUrl}
-                onChange={(e) => setPostUrl(e.target.value)}
-                placeholder="https://www.tiktok.com/@yourhandle/video/..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Initial View Count *</label>
-              <input
-                type="number"
-                required
-                min={0}
-                value={initialViews}
-                onChange={(e) => setInitialViews(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Publication Date *</label>
-              <input
-                type="date"
-                required
-                value={publishedAt}
-                onChange={(e) => setPublishedAt(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Screenshot of Published Post / Creator Analytics (PNG, JPG, WEBP)
-              </label>
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
-                  <UploadCloud className="w-4 h-4 text-blue-600" />
-                  {uploading ? "Uploading..." : screenshotUrl ? "Change Screenshot" : "Upload Screenshot"}
-                  <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
-                </label>
-                {screenshotUrl && (
-                  <span className="text-xs text-emerald-700 font-semibold">
-                    Uploaded: {screenshotUrl.split("/").pop()}
-                  </span>
-                )}
               </div>
-            </div>
+            )}
 
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Additional Information (Optional)</label>
-              <textarea
-                rows={3}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Share notes about audience region, posting time, or analytics proof..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setResult(null);
+                  setRows([makeRow(1)]);
+                }}
+                className="cta-primary px-5 py-2.5 text-xs sm:text-sm cursor-pointer"
+              >
+                + Add More Links
+              </button>
+              <Link
+                href="/dashboard"
+                className="px-5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-[#071B4D] hover:bg-slate-50"
+              >
+                Go to My Posts &amp; Live Views
+              </Link>
             </div>
           </div>
-
-          {selectedCampaign && (
-            <div className="p-4 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs text-slate-400">Estimated Reward (if all initial views are verified)</p>
-                <p className="text-xs text-slate-300 font-mono mt-0.5">
-                  {Number(initialViews || 0).toLocaleString("en-PK")} &divide; 1,000,000 &times;{" "}
-                  {formatPkr(selectedCampaign.promoterRewardPerMillion)}
-                </p>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Step A: Lookup Advertiser ID / Ad Post ID */}
+            <div className="rounded-2xl bg-white border border-[#D9E3F5] p-5 sm:p-6 space-y-4 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="text-base font-extrabold text-[#071B4D]">
+                  Step 1 — Select Ad Post (by Advertiser ID or Ad Post ID)
+                </h2>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Demo ads labeled when DB is offline
+                </span>
               </div>
-              <p className="text-xl font-extrabold text-emerald-400 font-mono tabular-nums">
-                {formatPkr(estReward)}
-              </p>
+
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-3" />
+                <input
+                  type="text"
+                  value={lookupQuery}
+                  onChange={(e) => setLookupQuery(e.target.value)}
+                  placeholder="Enter Advertiser ID (ADV-100245) or Ad Post ID (AP-2026-000123)"
+                  className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {adPosts.map((ad) => {
+                  const active = selectedAd.displayId === ad.displayId;
+                  return (
+                    <button
+                      key={ad.displayId}
+                      type="button"
+                      onClick={() => setSelectedAd(ad)}
+                      className={`text-left rounded-xl border p-3.5 space-y-2 transition-all cursor-pointer ${
+                        active
+                          ? "border-[#0A5CD6] bg-blue-50/70 ring-2 ring-blue-100"
+                          : "border-slate-200 bg-slate-50/50 hover:border-slate-300"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center gap-1">
+                        <CopyIdBadge id={ad.displayId} />
+                        <CopyIdBadge id={ad.advertiserId} />
+                      </div>
+                      <p className="text-xs font-extrabold text-[#071B4D] line-clamp-1">{ad.title}</p>
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-mono font-bold text-[#0A5CD6]">{ad.trackingTag}</span>
+                        <span className="font-bold text-[#1FA32A]">
+                          Rs. {ad.rateRewardPerMillion.toLocaleString("en-PK")}/1M
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#071B4D] text-white text-xs flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-slate-300">Required tracking tag in caption:</span>{" "}
+                  <strong className="font-mono text-amber-300">{selectedAd.trackingTag}</strong>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-emerald-300 font-bold">
+                    Reward: Rs. {selectedAd.rateRewardPerMillion.toLocaleString("en-PK")} / 1M verified views
+                  </span>
+                  <Link href="/promotion-center" className="text-amber-300 hover:underline inline-flex items-center gap-1">
+                    Download creative <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={submitting || uploading}
-            className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            {submitting ? "Submitting Post..." : "Submit Promotional Post for Review"}
-          </button>
-        </form>
+            {/* Step B: Multiple Links */}
+            <div className="rounded-2xl bg-white border border-[#D9E3F5] p-5 sm:p-6 space-y-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-base font-extrabold text-[#071B4D]">
+                  Step 2 — Add One or Multiple Post Links ({rows.length})
+                </h2>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPasteBox((v) => !v)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-[#071B4D] hover:bg-slate-50 cursor-pointer"
+                  >
+                    {showPasteBox ? "Close Paste Box" : "Paste Multiple Links"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRows((prev) => [...prev, makeRow(prev.length + 1)])}
+                    className="px-3 py-1.5 rounded-lg bg-[#0A5CD6] text-white text-xs font-bold hover:bg-blue-700 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Another Link
+                  </button>
+                </div>
+              </div>
+
+              {showPasteBox && (
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <p className="text-xs font-bold text-slate-700">
+                    Paste up to 50 social post links (one per line). Platforms are auto-detected.
+                  </p>
+                  <textarea
+                    rows={4}
+                    value={bulkText}
+                    onChange={(e) => setBulkText(e.target.value)}
+                    placeholder={"https://tiktok.com/@you/video/123456\nhttps://instagram.com/reel/AbCdEf\nhttps://youtube.com/shorts/XyZ123"}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={handlePasteImport}
+                    className="px-4 py-2 rounded-lg bg-[#071B4D] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Import Links Into Rows
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                {rows.map((row, idx) => {
+                  const check = row.postUrl.trim() ? detectPlatformFromUrl(row.postUrl) : null;
+                  return (
+                    <div
+                      key={row.localId}
+                      className={`rounded-xl border p-4 space-y-3 ${
+                        check && !check.valid
+                          ? "border-red-300 bg-red-50/40"
+                          : check && check.valid
+                          ? "border-emerald-300 bg-emerald-50/30"
+                          : "border-slate-200 bg-slate-50/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-[#071B4D]">
+                          Link #{idx + 1}
+                          {check?.platform && (
+                            <span className="ms-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#071B4D] text-white">
+                              {check.platform}
+                            </span>
+                          )}
+                        </span>
+                        {rows.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeRow(row.localId)}
+                            className="text-red-600 hover:bg-red-100 p-1 rounded-lg cursor-pointer"
+                            aria-label="Remove row"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div className="md:col-span-6">
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">Published Post URL *</label>
+                          <input
+                            type="url"
+                            required
+                            value={row.postUrl}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              const det = detectPlatformFromUrl(val);
+                              updateRow(row.localId, {
+                                postUrl: val,
+                                username: row.username || det.username || "",
+                              });
+                            }}
+                            placeholder="https://tiktok.com/@username/video/..."
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"
+                          />
+                        </div>
+                        <div className="md:col-span-3">
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">Account Handle</label>
+                          <input
+                            type="text"
+                            value={row.username}
+                            onChange={(e) => updateRow(row.localId, { username: e.target.value })}
+                            placeholder="@yourhandle"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
+                          />
+                        </div>
+                        <div className="md:col-span-3">
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">Published Date</label>
+                          <input
+                            type="date"
+                            value={row.publishedDate}
+                            onChange={(e) => updateRow(row.localId, { publishedDate: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      {check && (
+                        <p className={`text-[11px] font-semibold flex items-center gap-1.5 ${check.valid ? "text-[#1FA32A]" : "text-red-600"}`}>
+                          {check.valid ? (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              Valid {check.platform} post link detected — ready for review.
+                            </>
+                          ) : (
+                            <>
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                              {check.error}
+                            </>
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200">
+                <p className="text-[11px] text-slate-500">
+                  Each valid link receives a unique <code className="font-mono">PP-YYYY-######</code> ID. Its 30-day earning window starts once approved.
+                </p>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="cta-primary px-6 py-3 text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  <Send className="w-4 h-4" />
+                  {submitting ? "Submitting..." : `Submit All (${rows.length})`}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
       </div>
-    </div>
-  );
-}
-
-export default function SubmitPostPage() {
-  return (
-    <PortalShell
-      title="Submit Your Post"
-      subtitle="Submit your published promotional link for view verification and PKR rewards"
-    >
-      <Suspense fallback={<div className="p-8 text-center text-sm text-slate-500">Loading form...</div>}>
-        <SubmitPostFormInner />
-      </Suspense>
     </PortalShell>
   );
 }
