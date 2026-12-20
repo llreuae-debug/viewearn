@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="55%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g3)"/>
+  <circle cx="680" cy="90" r="150" fill="#34D399" opacity="0.2"/>
+  <rect x="44" y="40" width="132" height="32" rx="16" fill="#FFFFFF" opacity="0.18"/>
+  <text x="64" y="61" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">DEMO CAMPAIGN</text>
+  <text x="44" y="190" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="42" font-weight="800">Foodpanda Pro</text>
+  <text x="44" y="236" fill="#D1FAE5" font-family="system-ui, sans-serif" font-size="22" font-weight="500">Free Delivery Across Pakistan</text>
+  <rect x="44" y="330" width="296" height="54" rx="12" fill="#FDE047"/>
+  <text x="66" y="363" fill="#422006" font-family="system-ui, sans-serif" font-size="19" font-weight="800">Rs. 5,500 / 1M Verified Views</text>
+</svg>

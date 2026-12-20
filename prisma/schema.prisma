@@ -1,0 +1,379 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PROMOTER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED
+}
+
+enum PromoterType {
+  SOCIAL_MEDIA_PROMOTER
+  AFFILIATE_MARKETER
+  DIGITAL_MARKETING_PARTNER
+  CONTENT_DISTRIBUTION_PARTNER
+}
+
+enum PaymentMethod {
+  JAZZCASH
+  EASYPAISA
+  BANK_TRANSFER
+}
+
+enum CampaignStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  DRAFT
+}
+
+enum AssetType {
+  VIDEO_MP4
+  REEL_9_16
+  SQUARE_1_1
+  IMAGE
+  BANNER
+  CAPTION_PACK
+}
+
+enum SocialPlatform {
+  TIKTOK
+  INSTAGRAM_REELS
+  FACEBOOK
+  YOUTUBE_SHORTS
+  YOUTUBE
+  OTHER
+}
+
+enum SubmissionStatus {
+  UNDER_REVIEW
+  INFO_REQUESTED
+  APPROVED
+  REJECTED
+  FLAGGED
+}
+
+enum VerificationMethod {
+  MANUAL_ADMIN
+  API_SYNC
+  AUTOMATED_FRAUD_CHECK
+}
+
+enum VerificationStatus {
+  VERIFIED
+  FLAGGED
+  REJECTED
+}
+
+enum TransactionType {
+  CAMPAIGN_REWARD
+  REFERRAL_BONUS
+  WITHDRAWAL_DEBIT
+  WITHDRAWAL_REFUND
+  ADMIN_ADJUSTMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  REVERSED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  PROCESSING
+  PAID
+  REJECTED
+}
+
+enum ReferralStatus {
+  REGISTERED
+  APPROVED
+  PAID
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id                     String         @id @default(cuid())
+  promoterId             String         @unique
+  referralCode           String         @unique
+  role                   UserRole       @default(PROMOTER)
+  status                 UserStatus     @default(ACTIVE)
+  fullName               String
+  email                  String         @unique
+  passwordHash           String
+  mobileNumber           String
+  whatsappNumber         String
+  city                   String
+  country                String         @default("Pakistan")
+  promoterType           PromoterType   @default(SOCIAL_MEDIA_PROMOTER)
+  preferredPaymentMethod PaymentMethod  @default(JAZZCASH)
+  paymentAccountTitle    String?
+  paymentAccountNumber   String?
+  bankName               String?
+  socialLinks            Json           @default("{}")
+  socialVerified         Boolean        @default(false)
+  emailVerified          Boolean        @default(false)
+  otpCode                String?
+  otpExpiresAt           DateTime?
+  resetToken             String?
+  resetTokenExpiresAt    DateTime?
+  referredById           String?
+  referredBy             User?          @relation("UserReferrals", fields: [referredById], references: [id])
+  referredUsers          User[]         @relation("UserReferrals")
+  wallet                 Wallet?
+  submissions            Submission[]
+  transactions           Transaction[]
+  withdrawals            Withdrawal[]
+  referralsMade          Referral[]     @relation("Referrer")
+  referralReceived       Referral?      @relation("ReferredUser")
+  verificationsPerformed ViewVerification[] @relation("VerifiedBy")
+  supportTickets         SupportTicket[]
+  auditLogs              AuditLog[]     @relation("ActorLogs")
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  @@index([role, status])
+  @@index([referredById])
+}
+
+model Campaign {
+  id                       String             @id @default(cuid())
+  slug                     String             @unique
+  title                    String
+  brandName                String
+  category                 String             @default("General")
+  description              String
+  instructions             String
+  requiredHashtags         String[]
+  allowedPlatforms         SocialPlatform[]
+  thumbnailUrl             String
+  videoUrl                 String
+  videoDuration            String             @default("0:30")
+  budgetPkr                Float
+  spentPkr                 Float              @default(0)
+  targetViews              Int
+  verifiedViewsTotal       Int                @default(0)
+  campaignChargePerMillion Float              @default(7500)
+  promoterRewardPerMillion Float              @default(5000)
+  platformMarginPerMillion Float              @default(2500)
+  maxPayableViewsPerPost   Int                @default(2000000)
+  approvalRequirements     String
+  startDate                DateTime
+  endDate                  DateTime
+  status                   CampaignStatus     @default(ACTIVE)
+  isDemo                   Boolean            @default(false)
+  assets                   PromotionalAsset[]
+  submissions              Submission[]
+  createdAt                DateTime           @default(now())
+  updatedAt                DateTime           @updatedAt
+
+  @@index([status])
+}
+
+model PromotionalAsset {
+  id            String    @id @default(cuid())
+  campaignId    String
+  campaign      Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title         String
+  assetType     AssetType
+  fileUrl       String
+  fileSize      String    @default("4.2 MB")
+  dimensions    String    @default("1080x1920")
+  duration      String?
+  captionText   String?
+  hashtags      String?
+  downloadCount Int       @default(0)
+  createdAt     DateTime  @default(now())
+
+  @@index([campaignId])
+}
+
+model Submission {
+  id                String             @id @default(cuid())
+  submissionCode    String             @unique
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaignId        String
+  campaign          Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  platform          SocialPlatform
+  postUrl           String
+  normalizedUrl     String             @unique
+  socialUsername    String
+  screenshotUrl     String?
+  initialViews      Int                @default(0)
+  verifiedViews     Int                @default(0)
+  paidViews         Int                @default(0)
+  publishedAt       DateTime
+  notes             String?
+  adminNotes        String?
+  status            SubmissionStatus   @default(UNDER_REVIEW)
+  fraudScore        Int                @default(0)
+  fraudFlags        String[]
+  rewardEarnedPkr   Float              @default(0)
+  campaignChargePkr Float              @default(0)
+  platformMarginPkr Float              @default(0)
+  isDemo            Boolean            @default(false)
+  verifications     ViewVerification[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([userId, status])
+  @@index([campaignId, status])
+}
+
+model ViewVerification {
+  id                String             @id @default(cuid())
+  submissionId      String
+  submission        Submission         @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  verifiedById      String?
+  verifiedBy        User?              @relation("VerifiedBy", fields: [verifiedById], references: [id])
+  method            VerificationMethod @default(MANUAL_ADMIN)
+  previousViews     Int                @default(0)
+  reportedViews     Int                @default(0)
+  eligibleViews     Int                @default(0)
+  deltaViews        Int                @default(0)
+  rewardCreditedPkr Float              @default(0)
+  fraudIndicators   String[]
+  evidenceUrl       String?
+  notes             String?
+  status            VerificationStatus @default(VERIFIED)
+  createdAt         DateTime           @default(now())
+
+  @@index([submissionId])
+}
+
+model Wallet {
+  id                     String        @id @default(cuid())
+  userId                 String        @unique
+  user                   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalEarningsPkr       Float         @default(0)
+  pendingEarningsPkr     Float         @default(0)
+  approvedEarningsPkr    Float         @default(0)
+  withdrawableBalancePkr Float         @default(0)
+  totalWithdrawalsPkr    Float         @default(0)
+  transactions           Transaction[]
+  withdrawals            Withdrawal[]
+  updatedAt              DateTime      @updatedAt
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  referenceId     String            @unique
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId        String
+  wallet          Wallet            @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  type            TransactionType
+  amountPkr       Float
+  balanceAfterPkr Float
+  status          TransactionStatus @default(COMPLETED)
+  description     String
+  metadata        Json              @default("{}")
+  submissionId    String?
+  withdrawalId    String?
+  createdAt       DateTime          @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Withdrawal {
+  id                String           @id @default(cuid())
+  transactionRef    String           @unique
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId          String
+  wallet            Wallet           @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  amountPkr         Float
+  method            PaymentMethod
+  accountHolderName String
+  accountNumber     String
+  bankName          String?
+  status            WithdrawalStatus @default(PENDING)
+  adminNote         String?
+  processedById     String?
+  processedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([userId, status])
+  @@index([status])
+}
+
+model Referral {
+  id             String         @id @default(cuid())
+  referrerId     String
+  referrer       User           @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredUserId String         @unique
+  referredUser   User           @relation("ReferredUser", fields: [referredUserId], references: [id], onDelete: Cascade)
+  status         ReferralStatus @default(REGISTERED)
+  bonusAmountPkr Float          @default(0)
+  paidAt         DateTime?
+  createdAt      DateTime       @default(now())
+
+  @@index([referrerId])
+}
+
+model PlatformSetting {
+  id                              String   @id @default("default")
+  platformName                    String   @default("ViewEarn")
+  tagline                         String   @default("Promote. Get Views. Earn Money.")
+  defaultCampaignChargePerMillion Float    @default(7500)
+  defaultPromoterRewardPerMillion Float    @default(5000)
+  defaultPlatformMarginPerMillion Float    @default(2500)
+  minWithdrawalPkr                Float    @default(500)
+  referralBonusPkr                Float    @default(250)
+  referralBonusPercent            Float    @default(5)
+  registrationFeePkr              Float    @default(0)
+  rewardTiers                     Json     @default("[]")
+  announcementBanner              String   @default("Demo Environment: Sample campaigns and metrics are labeled as Demo Data. Earn Rs. 5,000 per 1 Million verified views.")
+  supportEmail                    String   @default("support@viewearn.pk")
+  supportWhatsapp                 String   @default("+92 300 0000000")
+  updatedAt                       DateTime @updatedAt
+}
+
+model SupportTicket {
+  id         String       @id @default(cuid())
+  userId     String?
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name       String
+  email      String
+  subject    String
+  message    String
+  status     TicketStatus @default(OPEN)
+  adminReply String?
+  createdAt  DateTime     @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("ActorLogs", fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  actorRole  String?
+  action     String
+  entityType String
+  entityId   String?
+  details    Json     @default("{}")
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
