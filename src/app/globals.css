@@ -2,18 +2,32 @@
 
 @layer base {
   :root {
-    --navy-900: #0b1b3a;
-    --navy-700: #14284f;
-    --charcoal: #1f2937;
-    --blue-500: #2563eb;
-    --blue-400: #3b82f6;
-    --emerald-500: #10b981;
-    --amber-500: #f59e0b;
-    --red-500: #ef4444;
-    --bg: #f6f8fc;
+    /* ViewEarn Official Brand Palette */
+    --ve-navy-900: #071b4d;
+    --ve-navy-700: #0b2a6f;
+    --ve-blue-600: #0a5cd6;
+    --ve-blue-400: #2d8cff;
+    --ve-blue-100: #e6f0ff;
+    --ve-green-600: #1fa32a;
+    --ve-green-500: #2ec13a;
+    --ve-green-100: #e7f8e9;
+    --ve-gold-500: #f5b316;
+    --ve-gold-400: #ffc83d;
+    --ve-gold-600: #d99100;
+
+    /* Neutrals */
+    --bg: #f6f9ff;
     --surface: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
+    --text: #0a1633;
+    --muted: #5b6b8c;
+    --border: #d9e3f5;
+
+    /* Semantic */
+    --success: var(--ve-green-600);
+    --warning: var(--ve-gold-500);
+    --danger: #e5484d;
+    --info: var(--ve-blue-600);
+
     --radius-lg: 20px;
     --radius-md: 14px;
     --radius-sm: 10px;
@@ -32,7 +46,7 @@
   }
 
   html.dark body {
-    background-color: #081020;
+    background-color: var(--ve-navy-900);
     color: #f1f5f9;
   }
 
@@ -53,19 +67,76 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Required base Glassmorphism Card */
+/* Official ViewEarn Hero Mesh Background */
+.ve-hero,
+.mesh-navy {
+  background-color: #071b4d;
+  background-image:
+    radial-gradient(60% 50% at 82% 18%, rgba(45, 140, 255, 0.45), transparent 60%),
+    radial-gradient(42% 42% at 14% 82%, rgba(46, 193, 58, 0.28), transparent 60%),
+    radial-gradient(32% 32% at 60% 92%, rgba(245, 179, 22, 0.24), transparent 60%),
+    linear-gradient(160deg, #071b4d 0%, #0b2a6f 55%, #0a5cd6 100%);
+}
+
+/* Primary Brand CTA with Gold-Edged Shimmer */
+.cta-primary {
+  background: linear-gradient(135deg, #1fa32a, #2ec13a);
+  color: #ffffff;
+  border-radius: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(46, 193, 58, 0.42), 0 0 0 2px rgba(245, 179, 22, 0.55) inset;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(46, 193, 58, 0.5), 0 0 0 2px rgba(255, 200, 61, 0.75) inset;
+}
+
+.cta-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: ve-shimmer 3.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes ve-shimmer {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+.float-slow {
+  animation: ve-float 6s ease-in-out infinite;
+}
+
+@keyframes ve-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Required base Glassmorphism Card tinted to ViewEarn palette */
 .glass-card {
   min-width: 220px;
-  background: rgba(255, 255, 255, 0.19);
+  background: rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 0 22px 6px rgba(255, 255, 255, 0.18);
+    0 8px 32px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 20px 4px rgba(255, 255, 255, 0.12);
   position: relative;
   overflow: hidden;
   transition: transform 240ms ease, box-shadow 240ms ease;
@@ -74,10 +145,10 @@
 .glass-card:hover {
   transform: translateY(-4px);
   box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.22),
+    0 14px 40px rgba(0, 0, 0, 0.26),
     inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.15),
-    inset 0 0 24px 8px rgba(255, 255, 255, 0.22);
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 24px 6px rgba(255, 255, 255, 0.16);
 }
 
 .glass-card::before {
@@ -87,7 +158,7 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 200, 61, 0.7), transparent);
   pointer-events: none;
 }
 
@@ -98,37 +169,30 @@
   left: 0;
   width: 1px;
   height: 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), transparent, rgba(255, 255, 255, 0.3));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), transparent, rgba(46, 193, 58, 0.35));
   pointer-events: none;
 }
 
 @supports not (backdrop-filter: blur(1px)) {
   .glass-card {
-    background: rgba(15, 27, 51, 0.92);
+    background: rgba(11, 42, 111, 0.94);
   }
 }
 
 .glass-dark {
-  background: rgba(15, 27, 51, 0.72);
+  background: rgba(7, 27, 77, 0.75);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.mesh-navy {
-  background-color: #0b1b3a;
-  background-image:
-    radial-gradient(60% 55% at 15% 15%, rgba(37, 99, 235, 0.42), transparent 70%),
-    radial-gradient(50% 50% at 85% 20%, rgba(16, 185, 129, 0.3), transparent 70%),
-    radial-gradient(45% 45% at 50% 95%, rgba(59, 130, 246, 0.24), transparent 70%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   .glass-card,
-  .glass-card:hover {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  .glass-card:hover,
+  .float-slow,
+  .cta-primary::after {
+    animation: none !important;
     transition-duration: 0.01ms !important;
     transform: none !important;
     scroll-behavior: auto !important;

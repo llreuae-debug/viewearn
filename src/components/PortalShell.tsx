@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { formatPkr } from "@/lib/calculations";
 import { useLanguage } from "@/components/LanguageProvider";
+import { ViewEarnLogo } from "@/components/ViewEarnLogo";
 
 export interface PortalUser {
   id: string;
@@ -115,15 +116,9 @@ export function PortalShell({
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#0B1B3A] text-slate-200">
-      <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center">
-            <Play className="w-3.5 h-3.5 text-white fill-white" />
-          </span>
-          <div>
-            <span className="font-extrabold text-base text-white block leading-none">{t("brand.name")}</span>
-            <span className="text-[10px] text-slate-400">{t("nav.portal")}</span>
-          </div>
+      <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
+        <Link href="/" className="flex items-center">
+          <ViewEarnLogo variant="horizontal" dark />
         </Link>
         <button
           type="button"

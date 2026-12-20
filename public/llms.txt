@@ -10,7 +10,7 @@
 - Supported Platforms: TikTok, Instagram Reels, Facebook, YouTube Shorts, YouTube
 - Supported Payout Methods in Pakistan: JazzCash, Easypaisa, Bank Transfer (PKR)
 - Minimum Withdrawal: Rs. 500 (configurable by admin)
-- Registration: Free (unless explicitly configured otherwise by admin)
+- Membership Fee: One-time Rs. 1,000 lifetime membership (no monthly renewal fees). Not an investment or earnings guarantee.
 - Anti-Fraud Policy: Duplicate URL blocking, screenshot SHA-256 checks, fraud risk scoring, incremental rewarded views tracking (one post is never paid twice for the same views), and atomic campaign budget caps.
 
 ## Key Canonical Pages

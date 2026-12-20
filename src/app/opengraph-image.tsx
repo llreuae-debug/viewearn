@@ -75,7 +75,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>English & اردو • Pakistan Promoter Network</span>
-          <span>Free Registration</span>
+          <span>Rs. 1,000 One-Time Lifetime</span>
         </div>
       </div>
     ),

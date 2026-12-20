@@ -3,7 +3,7 @@ export type Locale = "en" | "ur";
 export const translations: Record<Locale, Record<string, string>> = {
   en: {
     "brand.name": "ViewEarn",
-    "brand.tagline": "Promote. Get Views. Earn Money.",
+    "brand.tagline": "Turn social media views into income.",
     "nav.home": "Home",
     "nav.howItWorks": "How It Works",
     "nav.campaigns": "Active Campaigns",
@@ -92,7 +92,7 @@ export const translations: Record<Locale, Record<string, string>> = {
   },
   ur: {
     "brand.name": "ویو ارن (ViewEarn)",
-    "brand.tagline": "پروموٹ کریں۔ ویوز حاصل کریں۔ پیسے کمائیں۔",
+    "brand.tagline": "سوشل میڈیا ویوز کو آمدنی میں بدلیں۔",
     "nav.home": "ہوم",
     "nav.howItWorks": "طریقہ کار",
     "nav.campaigns": "فعال مہمات",

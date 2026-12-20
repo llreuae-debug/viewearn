@@ -30,9 +30,9 @@ const FAQ_GROUPS = [
           "On standard campaigns you earn Rs. 5,000 for 1,000,000 verified eligible views. The advertiser pays Rs. 7,500 and ViewEarn retains Rs. 2,500 as its platform service margin. Rewards scale proportionally using (Verified Views ÷ 1,000,000) × Promoter Rate.",
       },
       {
-        question: "Is ViewEarn registration free?",
+        question: "How much does ViewEarn membership cost?",
         answer:
-          "Yes. Joining ViewEarn as a Social Media Promoter, Affiliate Marketer, or Content Distribution Partner is free unless an administrator explicitly configures a fee.",
+          "ViewEarn charges a one-time Rs. 1,000 (PKR) lifetime membership fee with no recurring monthly renewal fees. It activates Promotion Center access, submissions, verification, support, and payout tools. It is not an investment or earnings guarantee.",
       },
       {
         question: "Online paisay kamane ka tarika kya hai ViewEarn par? (Roman Urdu)",

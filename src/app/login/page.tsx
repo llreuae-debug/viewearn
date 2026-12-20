@@ -6,6 +6,8 @@ import { Suspense, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Lock, ShieldCheck, UserCheck } from "lucide-react";
+import { ViewEarnLogo } from "@/components/ViewEarnLogo";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 function LoginFormInner() {
   const router = useRouter();
@@ -49,14 +51,25 @@ function LoginFormInner() {
   return (
     <div className="max-w-md mx-auto px-4 py-14">
       <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-7 sm:p-8 space-y-6">
-        <div>
-          <span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-            <Lock className="w-5 h-5" />
-          </span>
-          <h1 className="text-2xl font-extrabold text-slate-900">Member Login</h1>
-          <p className="text-sm text-slate-500 mt-1">
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <ViewEarnLogo variant="horizontal" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-[#071B4D]">Member Login</h1>
+          <p className="text-sm text-slate-500">
             Sign in to access your ViewEarn dashboard, campaigns, and PKR wallet.
           </p>
+        </div>
+
+        <GoogleAuthButton />
+
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-white px-3 text-slate-400 font-medium">or sign in with email</span>
+          </div>
         </div>
 
         {error && (

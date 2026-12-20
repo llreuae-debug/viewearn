@@ -25,6 +25,7 @@ import {
   YouTubeShortsIcon,
   YouTubeIcon,
 } from "@/components/SocialIcons";
+import { ViewEarnLogo } from "@/components/ViewEarnLogo";
 
 export interface HomeCampaign {
   id: string;
@@ -131,115 +132,103 @@ export function HomeClient({
         </div>
       )}
 
-      {/* Hero Section with Mesh Gradient & Glass Card */}
-      <section className="relative overflow-hidden mesh-navy text-white">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      {/* Hero Section with Official ViewEarn Gradient & Animated Logo */}
+      <section className="relative overflow-hidden ve-hero text-white">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/18 border border-emerald-400/35 text-emerald-300 text-xs sm:text-sm font-semibold">
-                <Sparkles className="w-4 h-4 shrink-0" />
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/18 border border-amber-300/45 text-amber-200 text-xs sm:text-sm font-bold">
+                <Sparkles className="w-4 h-4 shrink-0 text-amber-300" />
                 <span>{t("hero.badge")}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.3rem] font-extrabold tracking-tight leading-[1.12] text-white">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.2rem] font-extrabold tracking-tight leading-[1.12] text-white">
                 {t("hero.title")}
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-100 max-w-2xl leading-relaxed">
                 {t("hero.subtitle")}
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <Link
                   href="/register"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 transition-colors min-h-[48px]"
+                  className="cta-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base min-h-[48px]"
                 >
-                  {t("nav.join")}
+                  {locale === "ur"
+                    ? "ویو ارن میں شامل ہوں — صرف ایک بار Rs. 1,000"
+                    : "Join ViewEarn — Rs. 1,000 One-Time"}
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-sm sm:text-base font-semibold bg-white/12 hover:bg-white/20 text-white border border-white/25 transition-colors min-h-[48px]"
+                  className="inline-flex items-center justify-center px-5 py-3.5 rounded-xl text-sm sm:text-base font-semibold bg-white/12 hover:bg-white/20 text-white border border-white/25 transition-colors min-h-[48px]"
                 >
                   {t("nav.login")}
                 </Link>
                 <Link
-                  href="/campaigns"
-                  className="inline-flex items-center justify-center px-4 py-3 text-sm font-semibold text-emerald-300 hover:text-emerald-200 transition-colors"
+                  href="/calculator"
+                  className="inline-flex items-center justify-center px-3 py-3 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors"
                 >
-                  {t("hero.browse")}
+                  {t("calc.title")}
                 </Link>
               </div>
 
-              <div className="pt-5 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15">
+              <p className="text-xs text-amber-200/90">
+                {locale === "ur"
+                  ? "ایک بار کی لائف ٹائم ممبرشپ۔ کوئی ماہانہ فیس نہیں۔ آمدنی تصدیق شدہ ویوز اور دستیاب مہمات پر منحصر ہے۔"
+                  : "One-time Rs. 1,000 lifetime membership. No monthly fees. Earnings depend on verified views and available campaigns."}
+              </p>
+
+              <div className="pt-4 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15">
                 <div>
-                  <p className="text-xl sm:text-2xl font-extrabold text-white font-[family-name:var(--font-mono)] tabular-nums">
+                  <p className="text-xl sm:text-2xl font-extrabold text-[#2EC13A] font-[family-name:var(--font-mono)] tabular-nums">
                     Rs. 5,000
                   </p>
-                  <p className="text-xs text-slate-300">{t("hero.stat1")}</p>
+                  <p className="text-xs text-slate-200">{t("hero.stat1")}</p>
                 </div>
                 <div>
-                  <p className="text-xl sm:text-2xl font-extrabold text-emerald-400 font-[family-name:var(--font-mono)] tabular-nums">
-                    Rs. 0
+                  <p className="text-xl sm:text-2xl font-extrabold text-amber-300 font-[family-name:var(--font-mono)] tabular-nums">
+                    Rs. 1,000
                   </p>
-                  <p className="text-xs text-slate-300">{t("hero.stat2")}</p>
+                  <p className="text-xs text-slate-200">One-Time Lifetime Fee</p>
                 </div>
                 <div>
-                  <p className="text-xl sm:text-2xl font-extrabold text-blue-300 font-[family-name:var(--font-mono)] tabular-nums">
+                  <p className="text-xl sm:text-2xl font-extrabold text-blue-200 font-[family-name:var(--font-mono)] tabular-nums">
                     PKR
                   </p>
-                  <p className="text-xs text-slate-300">{t("hero.stat3")}</p>
+                  <p className="text-xs text-slate-200">{t("hero.stat3")}</p>
                 </div>
               </div>
             </div>
 
-            {/* Required Glassmorphism Base Card */}
-            <div className="lg:col-span-5">
-              <div className="glass-card p-6 sm:p-7 space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-medium text-slate-200">{t("hero.splitLabel")}</p>
-                    <h2 className="text-lg font-bold text-white">{t("hero.splitTitle")}</h2>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/25 text-emerald-200 border border-emerald-400/35">
-                    {t("hero.transparent")}
-                  </span>
+            {/* Official Animated ViewEarn Logo + Rate Split Glass Card */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="float-slow">
+                <ViewEarnLogo variant="full" className="w-full max-w-md mx-auto block" />
+              </div>
+
+              <div className="glass-card p-5 space-y-3 max-w-md mx-auto">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-amber-200">{t("hero.splitLabel")}</span>
+                  <span className="font-mono font-bold text-white">{t("hero.splitTitle")}</span>
                 </div>
-
-                <div className="space-y-3">
-                  <div className="p-4 rounded-xl bg-slate-950/35 border border-white/15 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs text-slate-300">{t("hero.chargeLabel")}</p>
-                      <p className="text-xs text-slate-400">Per 1M Verified Views</p>
-                    </div>
-                    <p className="text-xl font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
-                      {formatPkr(chargeRate)}
-                    </p>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl bg-slate-950/40 border border-white/15 p-2.5">
+                    <span className="block text-[10px] text-slate-300">Charge</span>
+                    <span className="font-mono font-bold text-sm text-white">{formatPkr(chargeRate)}</span>
                   </div>
-
-                  <div className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-300/40 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs text-emerald-200 font-bold">{t("hero.rewardLabel")}</p>
-                      <p className="text-xs text-white/90">{t("hero.rewardSub")}</p>
-                    </div>
-                    <p className="text-2xl font-extrabold text-emerald-300 font-[family-name:var(--font-mono)] tabular-nums">
-                      {formatPkr(promoterRate)}
-                    </p>
+                  <div className="rounded-xl bg-green-500/25 border border-green-300/45 p-2.5">
+                    <span className="block text-[10px] text-green-200 font-semibold">Promoter</span>
+                    <span className="font-mono font-extrabold text-sm text-green-300">{formatPkr(promoterRate)}</span>
                   </div>
-
-                  <div className="p-3.5 rounded-xl bg-slate-950/35 border border-white/15 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs text-slate-300">{t("hero.marginLabel")}</p>
-                      <p className="text-[11px] text-slate-400">{t("hero.marginSub")}</p>
-                    </div>
-                    <p className="text-base font-bold text-blue-200 font-[family-name:var(--font-mono)] tabular-nums">
-                      {formatPkr(marginRate)}
-                    </p>
+                  <div className="rounded-xl bg-slate-950/40 border border-white/15 p-2.5">
+                    <span className="block text-[10px] text-slate-300">Margin</span>
+                    <span className="font-mono font-bold text-sm text-amber-300">{formatPkr(marginRate)}</span>
                   </div>
                 </div>
-
-                <div className="pt-2 flex items-center gap-2 text-xs text-slate-100">
-                  <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+                <div className="flex items-center gap-2 text-[11px] text-slate-100">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#2EC13A] shrink-0" />
                   <span>{t("hero.verifyNote")}</span>
                 </div>
               </div>

@@ -6,6 +6,8 @@ import { Suspense, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CheckCircle2, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
+import { ViewEarnLogo } from "@/components/ViewEarnLogo";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 function getPasswordStrength(pw: string): { score: number; label: string; color: string } {
   let score = 0;
@@ -207,14 +209,21 @@ function RegisterFormInner() {
           </div>
         ) : (
           <>
-            <div className="mb-6">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Free Registration &middot; Rs. 5,000 / 1M Verified Views
+            <div className="mb-6 space-y-3">
+              <div className="flex justify-center mb-2">
+                <ViewEarnLogo variant="horizontal" />
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+                One-Time Rs. 1,000 Lifetime Membership · No Monthly Fees
               </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#071B4D]">
                 Join ViewEarn in 3 Short Steps
               </h1>
+              <p className="text-xs text-slate-500">
+                Earnings depend on verified views and available campaigns. Rewards are not guaranteed.
+              </p>
+              <GoogleAuthButton label="Continue with Google" />
             </div>
 
             {/* 3-Step Progress Bar */}

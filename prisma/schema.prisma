@@ -109,6 +109,21 @@ enum TicketStatus {
   RESOLVED
 }
 
+enum MembershipStatus {
+  UNPAID
+  PENDING
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+enum MembershipPaymentStatus {
+  PENDING
+  PAID
+  REJECTED
+  REFUNDED
+}
+
 model User {
   id                     String         @id @default(cuid())
   promoterId             String         @unique
@@ -376,4 +391,35 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entityType, entityId])
+}
+
+model MembershipPayment {
+  id           String                  @id @default(cuid())
+  userId       String
+  amountPkr    Float                   @default(1000)
+  method       PaymentMethod
+  gateway      String                  @default("MANUAL")
+  gatewayTxnId String                  @unique
+  payerName    String
+  payerAccount String
+  proofUrl     String?
+  status       MembershipPaymentStatus @default(PENDING)
+  receiptNo    String?                 @unique
+  verifiedById String?
+  verifiedAt   DateTime?
+  createdAt    DateTime                @default(now())
+
+  @@index([userId, status])
+}
+
+model AuthIdentity {
+  id             String   @id @default(cuid())
+  userId         String
+  provider       String
+  providerUserId String
+  email          String
+  linkedAt       DateTime @default(now())
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
 }

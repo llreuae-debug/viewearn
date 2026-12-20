@@ -33,14 +33,28 @@ const notoNaskh = Noto_Naskh_Arabic({
   display: "swap",
 });
 
+export const viewport = {
+  themeColor: "#0B2A6F",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ViewEarn — Social Media Promoter Platform Pakistan | Earn for Verified Views",
+    default: "ViewEarn — Turn Social Media Views into Income | Pakistan",
     template: "%s | ViewEarn",
   },
   description:
-    "Download approved videos, share them on TikTok, Instagram Reels, Facebook, or YouTube, submit your post link, and earn Rs. 5,000 per 1 Million verified views. Free to join in English & Urdu.",
+    "Join ViewEarn with a one-time Rs. 1,000 lifetime membership. Download approved videos, share on TikTok, Instagram Reels, Facebook, or YouTube, and earn Rs. 5,000 per 1 Million verified views.",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   keywords: [
     "ViewEarn",
     "social media promoter Pakistan",

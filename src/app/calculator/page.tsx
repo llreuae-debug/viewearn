@@ -93,9 +93,9 @@ export default function CalculatorPage() {
         <div className="flex flex-wrap gap-3 justify-center pt-2">
           <Link
             href="/register"
-            className="px-6 py-3 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700"
+            className="cta-primary px-6 py-3 text-sm"
           >
-            Join as a Promoter (Free)
+            Join ViewEarn — Rs. 1,000 One-Time
           </Link>
           <Link
             href="/verification-policy"

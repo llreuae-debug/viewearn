@@ -13,8 +13,8 @@ export default function TermsPage() {
           </div>
           <div className="space-y-4 text-sm text-slate-600 leading-relaxed">
             <section>
-              <h2 className="text-base font-bold text-slate-900 mb-1">1. Eligibility &amp; Free Registration</h2>
-              <p>Registration on ViewEarn is free unless explicitly configured otherwise by platform administrators. Members must provide accurate contact, payout, and social media account information.</p>
+              <h2 className="text-base font-bold text-slate-900 mb-1">1. One-Time Lifetime Membership Fee (Rs. 1,000 PKR)</h2>
+              <p>New members pay a one-time, non-transferable membership fee of Rs. 1,000 (PKR), valid for the lifetime of their ViewEarn account while the account remains in good standing and the platform operates. There are no recurring monthly fees. This fee pays for account activation, Promotion Center access, verification, and support — it is not an investment, deposit, or earnings guarantee. Accounts suspended for fraud, fake views, or policy violations may be revoked without refund.</p>
             </section>
             <section>
               <h2 className="text-base font-bold text-slate-900 mb-1">2. Verified Views &amp; Reward Calculation</h2>
