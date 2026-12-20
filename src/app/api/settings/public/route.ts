@@ -14,8 +14,8 @@ export async function GET() {
       referralBonusPkr: 250,
       registrationFeePkr: 0,
       announcementBanner: "",
-      supportEmail: "support@viewearn.pk",
-      supportWhatsapp: "+92 300 8439327",
+      supportEmail: "info@viewearn.store",
+      supportWhatsapp: "+923138654411",
       rewardTiers: [],
     },
   });

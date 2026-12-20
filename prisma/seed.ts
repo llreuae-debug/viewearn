@@ -23,8 +23,8 @@ async function main() {
       registrationFeePkr: 0,
       announcementBanner:
         "Demo Mode Active: Sample campaigns, metrics, and transactions are clearly labeled as Demo Data. Standard payout: Rs. 5,000 per 1 Million verified views.",
-      supportEmail: "support@viewearn.pk",
-      supportWhatsapp: "+92 300 8439327",
+      supportEmail: "info@viewearn.store",
+      supportWhatsapp: "+923138654411",
       rewardTiers: [
         { views: 100000, label: "100,000", campaignCharge: 750, promoterReward: 500, platformMargin: 250 },
         { views: 250000, label: "250,000", campaignCharge: 1875, promoterReward: 1250, platformMargin: 625 },

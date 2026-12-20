@@ -375,8 +375,8 @@ model PlatformSetting {
   registrationFeePkr              Float    @default(0)
   rewardTiers                     Json     @default("[]")
   announcementBanner              String   @default("Demo Environment: Sample campaigns and metrics are labeled as Demo Data. Earn Rs. 5,000 per 1 Million verified views.")
-  supportEmail                    String   @default("support@viewearn.pk")
-  supportWhatsapp                 String   @default("+92 300 0000000")
+  supportEmail                    String   @default("info@viewearn.store")
+  supportWhatsapp                 String   @default("+923138654411")
   updatedAt                       DateTime @updatedAt
 }
 

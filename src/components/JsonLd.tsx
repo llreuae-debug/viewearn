@@ -23,8 +23,8 @@ export function organizationSchema() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",
-      email: "support@viewearn.pk",
-      telephone: "+92-300-8439327",
+      email: "info@viewearn.store",
+      telephone: "+92-313-8654411",
       availableLanguage: ["English", "Urdu"],
       areaServed: "PK",
     },

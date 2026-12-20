@@ -57,12 +57,24 @@ export default function SupportPage() {
           <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
             <h2 className="text-base font-bold text-slate-900">Direct Contact</h2>
             <div className="flex items-center gap-3 text-sm text-slate-600">
-              <Mail className="w-4 h-4 text-blue-600" />
-              <span>support@viewearn.pk</span>
+              <Mail className="w-4 h-4 text-blue-600 shrink-0" />
+              <a
+                href="mailto:info@viewearn.store"
+                className="hover:text-blue-600 font-medium transition-colors"
+              >
+                <bdi dir="ltr">info@viewearn.store</bdi>
+              </a>
             </div>
             <div className="flex items-center gap-3 text-sm text-slate-600">
-              <MessageSquare className="w-4 h-4 text-emerald-600" />
-              <span>WhatsApp Desk: +92 300 8439327</span>
+              <MessageSquare className="w-4 h-4 text-emerald-600 shrink-0" />
+              <a
+                href="https://wa.me/923138654411"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-emerald-700 font-medium transition-colors"
+              >
+                WhatsApp Desk: <bdi dir="ltr">+92 313 8654411</bdi>
+              </a>
             </div>
             <p className="text-xs text-slate-500 pt-2">
               Support hours: Monday – Saturday, 9:00 AM – 8:00 PM PKT.
