@@ -31,8 +31,9 @@ import {
   CartesianGrid,
 } from "recharts";
 import { ViewEarnLogo } from "@/components/ViewEarnLogo";
+import { AdminMarketplacePanel } from "@/components/AdminMarketplacePanel";
 
-type Tab = "overview" | "submissions" | "campaigns" | "members" | "payouts" | "withdrawals" | "settings" | "security" | "audit";
+type Tab = "overview" | "submissions" | "campaigns" | "marketplace" | "members" | "payouts" | "withdrawals" | "settings" | "security" | "audit";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -372,6 +373,7 @@ export default function AdminDashboardPage() {
     { id: "overview", label: "Overview", icon: BarChart3 },
     { id: "submissions", label: `Verify (${overview?.kpis?.pendingSubmissions ?? 0})`, icon: FileCheck2 },
     { id: "campaigns", label: "Campaigns & Ads", icon: Megaphone },
+    { id: "marketplace", label: "Marketplace & Coaching", icon: LayoutDashboard },
     { id: "members", label: "Promoters & Ledgers", icon: Users },
     { id: "payouts", label: "Payouts (1st & 15th)", icon: Wallet },
     { id: "withdrawals", label: `Requests (${overview?.kpis?.pendingWithdrawalsCount ?? 0})`, icon: Download },
@@ -1197,6 +1199,15 @@ export default function AdminDashboardPage() {
         )}
 
         {/* TAB 7: AUDIT LOGS */}
+        {tab === "marketplace" && (
+          <AdminMarketplacePanel
+            campaigns={campaigns}
+            members={members}
+            onNotice={showNotice}
+            onError={showError}
+          />
+        )}
+
         {tab === "audit" && (
           <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100">

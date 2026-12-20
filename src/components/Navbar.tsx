@@ -47,6 +47,7 @@ export function Navbar({ dark = false }: { dark?: boolean }) {
           <Link href="/how-it-works" className={linkCls}>{t("nav.howItWorks")}</Link>
           <Link href="/calculator" className={linkCls}>Calculator</Link>
           <Link href="/campaigns" className={linkCls}>{t("nav.campaigns")}</Link>
+          <Link href="/coaching" className={linkCls}>Coaching</Link>
           <Link href="/support" className={linkCls}>{t("nav.support")}</Link>
         </nav>
 
@@ -192,6 +193,7 @@ export function Navbar({ dark = false }: { dark?: boolean }) {
             <Link href="/how-it-works" onClick={() => setOpen(false)} className={linkCls}>{t("nav.howItWorks")}</Link>
             <Link href="/calculator" onClick={() => setOpen(false)} className={linkCls}>Calculator</Link>
             <Link href="/campaigns" onClick={() => setOpen(false)} className={linkCls}>{t("nav.campaigns")}</Link>
+            <Link href="/coaching" onClick={() => setOpen(false)} className={linkCls}>Coaching</Link>
             <Link href="/support" onClick={() => setOpen(false)} className={linkCls}>{t("nav.support")}</Link>
           </div>
           <div className="pt-3 border-t border-slate-700/20 flex flex-col gap-2">

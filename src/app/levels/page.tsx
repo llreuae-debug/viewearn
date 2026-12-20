@@ -1,21 +1,69 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CREATOR_LEVELS } from "@/lib/creator-marketplace";
+import { formatPkr } from "@/lib/calculations";
 import {
   Award,
   CheckCircle2,
   AlertTriangle,
   MailOpen,
   ArrowUpRight,
+  Check,
+  X,
 } from "lucide-react";
+
+interface InvitationRow {
+  id: string;
+  status: "PENDING" | "ACCEPTED" | "DECLINED";
+  message: string | null;
+  customRatePkr: number | null;
+  campaign: {
+    id: string;
+    title: string;
+    brandName: string;
+    category: string;
+    promoterRewardPerMillion: number;
+    endDate: string;
+  };
+}
 
 export default function CreatorLevelsPage() {
   const { locale } = useLanguage();
   const isUr = locale === "ur";
+  const [invitations, setInvitations] = useState<InvitationRow[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/campaigns/invitations")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.invitations)) setInvitations(d.invitations);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function respond(invitationId: string, status: "ACCEPTED" | "DECLINED") {
+    setBusyId(invitationId);
+    try {
+      const res = await fetch("/api/campaigns/invitations", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invitationId, status }),
+      });
+      if (res.ok) {
+        setInvitations((prev) =>
+          prev.map((inv) => (inv.id === invitationId ? { ...inv, status } : inv))
+        );
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F9FF]">
@@ -100,23 +148,88 @@ export default function CreatorLevelsPage() {
             ))}
           </div>
 
-          {/* Campaign Invitations Empty State */}
-          <section className="rounded-3xl bg-white border border-[#D9E3F5] p-8 text-center space-y-3 shadow-sm">
-            <MailOpen className="w-10 h-10 text-[#0A5CD6] mx-auto" />
-            <h2 className="text-xl font-extrabold text-[#071B4D]">
-              Campaign Invitations Inbox
-            </h2>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
-              You have no pending campaign invitations right now. When Advertisers or Admins invite you to a private campaign, you can accept or decline it here.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Link href="/campaigns" className="cta-primary px-5 py-2.5 text-xs sm:text-sm inline-flex items-center gap-1.5">
-                Browse Open Campaigns <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
-              </Link>
-              <Link href="/coaching" className="px-5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-[#071B4D] hover:bg-slate-50">
-                Open Coaching Center
+          {/* Live Campaign Invitations Inbox */}
+          <section className="rounded-3xl bg-white border border-[#D9E3F5] p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <MailOpen className="w-6 h-6 text-[#0A5CD6]" />
+                <h2 className="text-xl font-extrabold text-[#071B4D]">
+                  Campaign Invitations Inbox ({invitations.length})
+                </h2>
+              </div>
+              <Link href="/campaigns" className="text-xs font-bold text-[#0A5CD6] hover:underline">
+                Browse Open Campaigns →
               </Link>
             </div>
+
+            {invitations.length === 0 ? (
+              <div className="py-8 text-center space-y-3">
+                <p className="text-sm text-slate-500 max-w-md mx-auto">
+                  You have no pending campaign invitations right now. When Advertisers or Admins invite you to a private campaign, you can accept or decline it here.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3 pt-1">
+                  <Link href="/campaigns" className="cta-primary px-5 py-2.5 text-xs sm:text-sm inline-flex items-center gap-1.5">
+                    Browse Open Campaigns <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
+                  </Link>
+                  <Link href="/coaching" className="px-5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-[#071B4D] hover:bg-slate-50">
+                    Open Coaching Center
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {invitations.map((inv) => (
+                  <div
+                    key={inv.id}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold text-[#0A5CD6]">{inv.campaign.brandName} · {inv.campaign.category}</p>
+                      <h3 className="text-base font-extrabold text-[#071B4D]">{inv.campaign.title}</h3>
+                      <p className="text-xs text-slate-600">
+                        Rate:{" "}
+                        <strong className="text-[#1FA32A] font-mono">
+                          {formatPkr(inv.customRatePkr ?? inv.campaign.promoterRewardPerMillion)} / 1M views
+                        </strong>
+                        {inv.message && ` · "${inv.message}"`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {inv.status === "PENDING" ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={busyId === inv.id}
+                            onClick={() => respond(inv.id, "ACCEPTED")}
+                            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#1FA32A] hover:bg-green-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            <Check className="w-3.5 h-3.5" /> Accept
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === inv.id}
+                            onClick={() => respond(inv.id, "DECLINED")}
+                            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            <X className="w-3.5 h-3.5" /> Decline
+                          </button>
+                        </>
+                      ) : (
+                        <span
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+                            inv.status === "ACCEPTED"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-slate-200 text-slate-700 border-slate-300"
+                          }`}
+                        >
+                          {inv.status}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </main>

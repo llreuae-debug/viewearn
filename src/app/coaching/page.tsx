@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -58,9 +59,29 @@ const PLATFORM_GUIDES = [
   },
 ];
 
+interface PublishedGuide {
+  id: string;
+  title: string;
+  category: string;
+  summary: string;
+  body: string;
+  videoUrl?: string | null;
+  createdAt: string;
+}
+
 export default function CoachingCenterPage() {
   const { locale } = useLanguage();
   const isUr = locale === "ur";
+  const [guides, setGuides] = useState<PublishedGuide[]>([]);
+
+  useEffect(() => {
+    fetch("/api/coaching")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.materials)) setGuides(d.materials);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F9FF]">
@@ -86,6 +107,37 @@ export default function CoachingCenterPage() {
         </section>
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+          {/* Admin-Published Live Training Guides */}
+          {guides.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-2xl font-extrabold text-[#071B4D]">
+                Latest Admin-Published Training &amp; Briefs
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {guides.map((g) => (
+                  <div key={g.id} className="rounded-2xl bg-white border border-[#D9E3F5] p-6 shadow-sm space-y-2.5">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#0A5CD6] border border-blue-200">
+                      {g.category}
+                    </span>
+                    <h3 className="text-lg font-extrabold text-[#071B4D]">{g.title}</h3>
+                    <p className="text-xs font-semibold text-slate-600">{g.summary}</p>
+                    <p className="text-xs text-slate-600 whitespace-pre-line leading-relaxed">{g.body}</p>
+                    {g.videoUrl && (
+                      <a
+                        href={g.videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0A5CD6] hover:underline pt-1"
+                      >
+                        Watch training resource <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* 7 Content Formats */}
           <section className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">

@@ -133,6 +133,33 @@ enum MembershipPaymentStatus {
   REFUNDED
 }
 
+enum CreatorLevel {
+  BEGINNER
+  ACTIVE
+  PROFESSIONAL
+  ELITE
+  VIP
+}
+
+enum EarningModel {
+  PER_MILLION_VIEWS
+  PER_THOUSAND_VIEWS
+  FIXED_PER_VIDEO
+  HYBRID
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
 model User {
   id                     String         @id @default(cuid())
   promoterId             String         @unique
@@ -153,6 +180,10 @@ model User {
   bankName               String?
   socialLinks            Json           @default("{}")
   socialVerified         Boolean        @default(false)
+  creatorLevel           CreatorLevel   @default(BEGINNER)
+  preferredFormat        String?
+  experienceSummary      String?
+  portfolioUrl           String?
   emailVerified          Boolean        @default(false)
   otpCode                String?
   otpExpiresAt           DateTime?
@@ -170,6 +201,8 @@ model User {
   verificationsPerformed ViewVerification[] @relation("VerifiedBy")
   supportTickets         SupportTicket[]
   auditLogs              AuditLog[]     @relation("ActorLogs")
+  applications           CampaignApplication[]
+  invitations            CampaignInvitation[]
   createdAt              DateTime       @default(now())
   updatedAt              DateTime       @updatedAt
 
@@ -197,6 +230,13 @@ model Campaign {
   campaignChargePerMillion Float              @default(7500)
   promoterRewardPerMillion Float              @default(5000)
   platformMarginPerMillion Float              @default(2500)
+  earningModel             EarningModel       @default(PER_MILLION_VIEWS)
+  fixedFeePerVideoPkr      Float              @default(0)
+  ratePerThousandPkr       Float              @default(5)
+  milestoneBonusPkr        Float              @default(0)
+  contentFormats           String[]           @default([])
+  videoHooks               String[]           @default([])
+  minCreatorLevel          CreatorLevel       @default(BEGINNER)
   maxPayableViewsPerPost   Int                @default(2000000)
   approvalRequirements     String
   startDate                DateTime
@@ -209,6 +249,8 @@ model Campaign {
   isDemo                   Boolean            @default(false)
   assets                   PromotionalAsset[]
   submissions              Submission[]
+  applications             CampaignApplication[]
+  invitations              CampaignInvitation[]
   createdAt                DateTime           @default(now())
   updatedAt                DateTime           @updatedAt
 
@@ -595,4 +637,55 @@ model PostEvent {
   createdAt       DateTime      @default(now())
 
   @@index([publisherPostId, createdAt])
+}
+
+model CampaignApplication {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaignId String
+  campaign   Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  status     ApplicationStatus @default(PENDING)
+  pitch      String?
+  sampleUrl  String?
+  adminNote  String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([userId, campaignId])
+  @@index([campaignId, status])
+}
+
+model CampaignInvitation {
+  id            String           @id @default(cuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaignId    String
+  campaign      Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  invitedById   String?
+  status        InvitationStatus @default(PENDING)
+  message       String?
+  customRatePkr Float?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([userId, campaignId])
+  @@index([userId, status])
+}
+
+model TrainingMaterial {
+  id            String   @id @default(cuid())
+  title         String
+  category      String   @default("Tutorial")
+  contentFormat String?
+  summary       String
+  body          String
+  videoUrl      String?
+  resourceUrl   String?
+  isPublished   Boolean  @default(true)
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isPublished, createdAt])
 }
