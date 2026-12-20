@@ -53,6 +53,35 @@ export async function POST(req: Request) {
     }
 
     const data = parsed.data;
+    const promoterId = generateCode("VE-", 6);
+    const referralCode = generateCode("PROMO", 5);
+    const otpCode = generateOtp();
+
+    if (!process.env.DATABASE_URL) {
+      await setSessionCookie({
+        userId: `preview:${promoterId}`,
+        email: data.email,
+        role: UserRole.PROMOTER,
+        promoterId,
+      });
+      return NextResponse.json(
+        {
+          user: {
+            id: `preview:${promoterId}`,
+            promoterId,
+            referralCode,
+            fullName: data.fullName.trim(),
+            email: data.email,
+            role: UserRole.PROMOTER,
+            emailVerified: false,
+          },
+          demoOtpHint: otpCode,
+          message: "Application submitted! Connect a PostgreSQL DATABASE_URL in Hostinger for permanent storage.",
+        },
+        { status: 201 }
+      );
+    }
+
     const existing = await prisma.user.findUnique({ where: { email: data.email } });
     if (existing) {
       return NextResponse.json(
@@ -70,9 +99,6 @@ export async function POST(req: Request) {
 
     const settings = await prisma.platformSetting.findUnique({ where: { id: "default" } });
     const passwordHash = await hashPassword(data.password);
-    const promoterId = generateCode("VE-", 6);
-    const referralCode = generateCode("PROMO", 5);
-    const otpCode = generateOtp();
     const otpExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
     const user = await prisma.$transaction(async (tx) => {
