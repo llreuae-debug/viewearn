@@ -11,6 +11,9 @@ interface LanguageContextValue {
   t: (key: string) => string;
   darkMode: boolean;
   toggleDarkMode: () => void;
+  fontScale: number;
+  increaseFont: () => void;
+  decreaseFont: () => void;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
@@ -21,11 +24,16 @@ const LanguageContext = createContext<LanguageContextValue>({
   t: (key: string) => translations.en[key] || key,
   darkMode: false,
   toggleDarkMode: () => {},
+  fontScale: 1,
+  increaseFont: () => {},
+  decreaseFont: () => {},
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
   const [darkMode, setDarkMode] = useState(false);
+  const [fontScale, setFontScale] = useState(1);
+  const [suggestUrdu, setSuggestUrdu] = useState(false);
 
   useEffect(() => {
     try {
@@ -33,12 +41,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       if (saved === "en" || saved === "ur") {
         setLocaleState(saved);
       } else if (navigator.language?.toLowerCase().startsWith("ur")) {
-        setLocaleState("ur");
+        setSuggestUrdu(true);
       }
       const savedTheme = localStorage.getItem("viewearn_theme");
-      if (savedTheme === "dark") {
-        setDarkMode(true);
-      }
+      if (savedTheme === "dark") setDarkMode(true);
+      const savedScale = Number(localStorage.getItem("viewearn_font_scale"));
+      if (savedScale >= 0.85 && savedScale <= 1.25) setFontScale(savedScale);
     } catch {
       // ignore storage errors
     }
@@ -65,16 +73,35 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, [darkMode]);
 
+  useEffect(() => {
+    document.documentElement.style.setProperty("--ve-font-scale", String(fontScale));
+    try {
+      localStorage.setItem("viewearn_font_scale", String(fontScale));
+    } catch {
+      // ignore
+    }
+  }, [fontScale]);
+
   function setLocale(next: Locale) {
     setLocaleState(next);
+    setSuggestUrdu(false);
   }
 
   function toggleLocale() {
     setLocaleState((prev) => (prev === "en" ? "ur" : "en"));
+    setSuggestUrdu(false);
   }
 
   function toggleDarkMode() {
     setDarkMode((prev) => !prev);
+  }
+
+  function increaseFont() {
+    setFontScale((s) => Math.min(1.25, Math.round((s + 0.08) * 100) / 100));
+  }
+
+  function decreaseFont() {
+    setFontScale((s) => Math.max(0.88, Math.round((s - 0.08) * 100) / 100));
   }
 
   function t(key: string): string {
@@ -91,8 +118,34 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         t,
         darkMode,
         toggleDarkMode,
+        fontScale,
+        increaseFont,
+        decreaseFont,
       }}
     >
+      {suggestUrdu && locale === "en" && (
+        <div
+          dir="rtl"
+          lang="ur"
+          className="bg-[#0B2A6F] text-white text-xs py-2 px-4 flex items-center justify-center gap-3 border-b border-amber-400/30"
+        >
+          <span>کیا آپ یہ ویب سائٹ آسان اردو میں دیکھنا چاہتے ہیں؟</span>
+          <button
+            type="button"
+            onClick={() => setLocale("ur")}
+            className="px-3 py-1 rounded-lg bg-[#2EC13A] text-white font-bold cursor-pointer"
+          >
+            اردو میں دیکھیں
+          </button>
+          <button
+            type="button"
+            onClick={() => setSuggestUrdu(false)}
+            className="text-slate-300 hover:text-white cursor-pointer"
+          >
+            بند کریں
+          </button>
+        </div>
+      )}
       {children}
     </LanguageContext.Provider>
   );

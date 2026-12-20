@@ -41,11 +41,11 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-amber-300 mb-4">Platform</h3>
+            <h3 className="text-sm font-semibold text-amber-300 mb-4">{t("footer.platform")}</h3>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/" className="hover:text-white transition-colors">{t("nav.home")}</Link></li>
               <li><Link href="/how-it-works" className="hover:text-white transition-colors">{t("nav.howItWorks")}</Link></li>
-              <li><Link href="/calculator" className="hover:text-white transition-colors">Earning Calculator</Link></li>
+              <li><Link href="/calculator" className="hover:text-white transition-colors">{t("nav.calculator")}</Link></li>
               <li><Link href="/campaigns" className="hover:text-white transition-colors">{t("nav.campaigns")}</Link></li>
               <li><Link href="/for-brands" className="hover:text-white transition-colors">For Brands</Link></li>
               <li><Link href="/blog" className="hover:text-white transition-colors">Guides &amp; Blog</Link></li>
@@ -53,7 +53,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-amber-300 mb-4">{t("nav.portal")}</h3>
+            <h3 className="text-sm font-semibold text-amber-300 mb-4">{t("footer.portal")}</h3>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/dashboard" className="hover:text-white transition-colors">{t("portal.dashboard")}</Link></li>
               <li><Link href="/promotion-center" className="hover:text-white transition-colors">{t("portal.promoCenter")}</Link></li>
@@ -64,7 +64,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-amber-300 mb-4">{t("nav.support")}</h3>
+            <h3 className="text-sm font-semibold text-amber-300 mb-4">{t("footer.support")}</h3>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/faq" className="hover:text-white transition-colors">FAQ &amp; Glossary</Link></li>
               <li><Link href="/verification-policy" className="hover:text-white transition-colors">Verification Policy</Link></li>
@@ -78,14 +78,10 @@ export function Footer() {
 
         <div className="mt-12 pt-8 border-t border-white/10 space-y-2 text-xs text-slate-400">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p>&copy; {new Date().getFullYear()} ViewEarn. All rights reserved.</p>
-            <p className="text-amber-300/90 font-medium">
-              Earnings depend on verified views and available campaigns. Rewards are not guaranteed.
-            </p>
+            <p>&copy; <bdi dir="ltr">{new Date().getFullYear()}</bdi> ViewEarn. All rights reserved.</p>
+            <p className="text-amber-300/90 font-medium">{t("footer.disclaimer")}</p>
           </div>
-          <p className="text-[11px] text-slate-500 text-center sm:text-start">
-            All third-party social media trademarks (TikTok, Instagram, Facebook, YouTube, X) belong to their respective owners and do not imply endorsement or partnership.
-          </p>
+          <p className="text-[11px] text-slate-500 text-center sm:text-start">{t("footer.trademark")}</p>
         </div>
       </div>
     </footer>

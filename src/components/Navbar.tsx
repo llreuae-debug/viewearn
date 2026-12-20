@@ -16,7 +16,7 @@ interface NavUser {
 export function Navbar({ dark = false }: { dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
-  const { locale, setLocale, t, darkMode, toggleDarkMode } = useLanguage();
+  const { locale, setLocale, t, darkMode, toggleDarkMode, increaseFont, decreaseFont } = useLanguage();
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -56,19 +56,46 @@ export function Navbar({ dark = false }: { dark?: boolean }) {
               dark ? "border-white/20 bg-white/10" : "border-slate-200 bg-slate-100"
             }`}
             role="group"
+            aria-label="Font size"
+          >
+            <button
+              type="button"
+              onClick={decreaseFont}
+              className={`px-2 py-1 rounded-md cursor-pointer ${dark ? "text-slate-200 hover:bg-white/10" : "text-slate-700 hover:bg-white"}`}
+              aria-label="Decrease font size"
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              onClick={increaseFont}
+              className={`px-2 py-1 rounded-md cursor-pointer ${dark ? "text-slate-200 hover:bg-white/10" : "text-slate-700 hover:bg-white"}`}
+              aria-label="Increase font size"
+            >
+              A+
+            </button>
+          </div>
+
+          <div
+            className={`inline-flex items-center rounded-lg border p-0.5 text-xs font-bold ${
+              dark ? "border-white/20 bg-white/10" : "border-slate-200 bg-slate-100"
+            }`}
+            role="group"
             aria-label="Language switcher"
           >
             <button
               type="button"
+              lang="en"
               onClick={() => setLocale("en")}
               className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                 locale === "en" ? "bg-[#0A5CD6] text-white" : dark ? "text-slate-300" : "text-slate-600"
               }`}
             >
-              EN
+              English
             </button>
             <button
               type="button"
+              lang="ur"
               onClick={() => setLocale("ur")}
               className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                 locale === "ur" ? "bg-[#0A5CD6] text-white" : dark ? "text-slate-300" : "text-slate-600"

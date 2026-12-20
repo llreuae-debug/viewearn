@@ -31,15 +31,18 @@
     --radius-lg: 20px;
     --radius-md: 14px;
     --radius-sm: 10px;
+    --ve-font-scale: 1;
+
+    /* Font Stacks */
     --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
-    --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-    --font-naskh: "Noto Naskh Arabic", "Noto Nastaliq Urdu", sans-serif;
+    --font-urdu-display: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", "Segoe UI", Tahoma, serif;
+    --font-urdu-ui: "Noto Naskh Arabic", "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif;
   }
 
   html {
     scroll-behavior: smooth;
-    font-size: 16px;
+    font-size: calc(16px * var(--ve-font-scale));
   }
 
   body {
@@ -54,17 +57,67 @@
     color: #f1f5f9;
   }
 
+  /* Easy-Urdu Typography & Anti-Clipping Rules */
   html[lang="ur"] body {
-    font-family: var(--font-naskh), var(--font-urdu), var(--font-jakarta), sans-serif;
+    font-family: var(--font-urdu-ui);
+    font-size: calc(1.0625rem * var(--ve-font-scale));
     line-height: 1.9;
+    letter-spacing: 0 !important;
+    word-spacing: 0.05em;
+    text-transform: none !important;
+    font-style: normal !important;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
   }
 
   html[lang="ur"] h1,
   html[lang="ur"] h2,
   html[lang="ur"] h3 {
-    font-family: var(--font-urdu), var(--font-naskh), sans-serif;
-    line-height: 1.75;
+    font-family: var(--font-urdu-display);
+    line-height: 2.15 !important;
+    padding-block: 0.18em;
+    overflow: visible;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    font-style: normal !important;
   }
+
+  html[lang="ur"] button,
+  html[lang="ur"] input,
+  html[lang="ur"] select,
+  html[lang="ur"] textarea,
+  html[lang="ur"] th,
+  html[lang="ur"] td,
+  html[lang="ur"] small,
+  html[lang="ur"] label {
+    font-family: var(--font-urdu-ui);
+    line-height: 1.75;
+    letter-spacing: 0 !important;
+    font-style: normal !important;
+  }
+
+  html[lang="ur"] input[type="email"],
+  html[lang="ur"] input[type="tel"],
+  html[lang="ur"] input[type="url"],
+  html[lang="ur"] input[type="number"],
+  html[lang="ur"] input[type="password"] {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* Keep directional spacing safe & prevent italic/tracking breakage in Urdu */
+  html[lang="ur"] [class*="tracking-"] {
+    letter-spacing: 0 !important;
+  }
+  html[lang="ur"] [class*="uppercase"] {
+    text-transform: none !important;
+  }
+}
+
+.bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
 }
 
 .tabular-nums {
@@ -128,7 +181,7 @@
   }
 }
 
-/* Required base Glassmorphism Card tinted to ViewEarn palette */
+/* Required base Glassmorphism Card with RTL logical properties */
 .glass-card {
   min-width: 220px;
   background: rgba(255, 255, 255, 0.16);
@@ -158,9 +211,8 @@
 .glass-card::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset-block-start: 0;
+  inset-inline: 0;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 200, 61, 0.7), transparent);
   pointer-events: none;
@@ -169,8 +221,8 @@
 .glass-card::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   width: 1px;
   height: 100%;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), transparent, rgba(46, 193, 58, 0.35));

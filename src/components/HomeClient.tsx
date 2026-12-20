@@ -155,10 +155,8 @@ export function HomeClient({
                   href="/register"
                   className="cta-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base min-h-[48px]"
                 >
-                  {locale === "ur"
-                    ? "ویو ارن میں شامل ہوں — صرف ایک بار Rs. 1,000"
-                    : "Join ViewEarn — Rs. 1,000 One-Time"}
-                  <ArrowUpRight className="w-4 h-4" />
+                  <span>{t("hero.ctaFee")}</span>
+                  <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
                 </Link>
                 <Link
                   href="/login"
@@ -174,28 +172,24 @@ export function HomeClient({
                 </Link>
               </div>
 
-              <p className="text-xs text-amber-200/90">
-                {locale === "ur"
-                  ? "ایک بار کی لائف ٹائم ممبرشپ۔ کوئی ماہانہ فیس نہیں۔ آمدنی تصدیق شدہ ویوز اور دستیاب مہمات پر منحصر ہے۔"
-                  : "One-time Rs. 1,000 lifetime membership. No monthly fees. Earnings depend on verified views and available campaigns."}
-              </p>
+              <p className="text-xs text-amber-200/90">{t("hero.feeNote")}</p>
 
               <div className="pt-4 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15">
                 <div>
                   <p className="text-xl sm:text-2xl font-extrabold text-[#2EC13A] font-[family-name:var(--font-mono)] tabular-nums">
-                    Rs. 5,000
+                    <bdi dir="ltr">Rs. 5,000</bdi>
                   </p>
                   <p className="text-xs text-slate-200">{t("hero.stat1")}</p>
                 </div>
                 <div>
                   <p className="text-xl sm:text-2xl font-extrabold text-amber-300 font-[family-name:var(--font-mono)] tabular-nums">
-                    Rs. 1,000
+                    <bdi dir="ltr">Rs. 1,000</bdi>
                   </p>
-                  <p className="text-xs text-slate-200">One-Time Lifetime Fee</p>
+                  <p className="text-xs text-slate-200">{t("hero.stat2")}</p>
                 </div>
                 <div>
                   <p className="text-xl sm:text-2xl font-extrabold text-blue-200 font-[family-name:var(--font-mono)] tabular-nums">
-                    PKR
+                    <bdi dir="ltr">PKR</bdi>
                   </p>
                   <p className="text-xs text-slate-200">{t("hero.stat3")}</p>
                 </div>
