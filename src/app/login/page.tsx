@@ -53,7 +53,7 @@ function LoginFormInner() {
       <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-7 sm:p-8 space-y-6">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <ViewEarnLogo variant="horizontal" />
+            <ViewEarnLogo variant="full" className="max-w-[220px]" />
           </div>
           <h1 className="text-2xl font-extrabold text-[#071B4D]">Member Login</h1>
           <p className="text-sm text-slate-500">

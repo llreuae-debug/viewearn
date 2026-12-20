@@ -14,7 +14,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="md:col-span-1 space-y-4">
             <Link href="/" className="inline-block">
-              <ViewEarnLogo variant="horizontal" dark />
+              <ViewEarnLogo variant="full" dark className="max-w-[210px]" />
             </Link>
             <p className="text-sm text-slate-300 leading-relaxed">
               {locale === "ur"

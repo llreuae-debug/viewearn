@@ -5,7 +5,7 @@ export function ViewEarnSymbol({ className = "w-9 h-9" }: { className?: string }
     <img
       src="/favicon.svg"
       alt="ViewEarn symbol"
-      className={`${className} rounded-xl shrink-0 object-contain`}
+      className={`${className} rounded-xl shrink-0 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.35)]`}
     />
   );
 }
@@ -25,37 +25,28 @@ export function ViewEarnLogo({
 
   if (variant === "full") {
     return (
-      <div
-        className={`inline-block rounded-2xl bg-white p-2 shadow-lg ring-1 ring-amber-400/40 overflow-hidden ${className}`}
-      >
+      <div className={`inline-block ${className}`}>
         <img
-          src="/brand/viewearn-logo.jpg"
+          src="/brand/viewearn-logo.png"
           alt="ViewEarn — Turn social media views into income."
-          className="w-full h-auto rounded-xl object-contain block"
+          className="w-full h-auto object-contain block drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
         />
       </div>
     );
   }
 
-  // Horizontal logo for headers, footers, sidebars, auth pages
+  // Transparent full logo with crisp drop shadow for headers, footers, sidebars, and auth pages
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <span className="rounded-xl bg-white p-1 shadow-sm ring-1 ring-amber-400/40 shrink-0 overflow-hidden">
-        <img
-          src="/brand/viewearn-logo.jpg"
-          alt="ViewEarn"
-          className="h-8 w-auto object-contain block"
-        />
-      </span>
-      <span className="leading-tight hidden sm:block">
-        <span className="font-extrabold text-base tracking-tight block">
-          <span className={dark ? "text-white" : "text-[#071B4D]"}>View</span>
-          <span className="text-[#2EC13A]">Earn</span>
-        </span>
-        <span className={`text-[10px] font-medium block ${dark ? "text-amber-300" : "text-[#5B6B8C]"}`}>
-          Turn social media views into income.
-        </span>
-      </span>
+    <span className={`inline-flex items-center ${className}`}>
+      <img
+        src="/brand/viewearn-logo.png"
+        alt="ViewEarn — Turn social media views into income."
+        className={`h-11 w-auto object-contain block ${
+          dark
+            ? "drop-shadow-[0_4px_14px_rgba(255,255,255,0.22)] drop-shadow-[0_8px_18px_rgba(0,0,0,0.6)]"
+            : "drop-shadow-[0_6px_14px_rgba(7,27,77,0.25)]"
+        }`}
+      />
     </span>
   );
 }

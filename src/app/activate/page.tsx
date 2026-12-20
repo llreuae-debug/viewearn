@@ -26,7 +26,7 @@ export default function ActivateMembershipPage() {
         <div className="rounded-2xl bg-white border border-[#D9E3F5] shadow-sm p-6 sm:p-9 space-y-6">
           <div className="text-center space-y-2">
             <div className="flex justify-center mb-2">
-              <ViewEarnLogo variant="horizontal" />
+              <ViewEarnLogo variant="full" className="max-w-[220px]" />
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
