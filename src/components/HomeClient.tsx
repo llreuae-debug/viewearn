@@ -202,10 +202,20 @@ export function HomeClient({
               </div>
             </div>
 
-            {/* Official Animated ViewEarn Logo + Rate Split Glass Card */}
+            {/* Official Animated ViewEarn Logo Video + Rate Split Glass Card */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="float-slow">
-                <ViewEarnLogo variant="full" className="w-full max-w-md mx-auto block" />
+              <div className="rounded-2xl overflow-hidden border border-amber-300/35 shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-[#071B4D] ring-1 ring-white/15">
+                <video
+                  src="/brand/viewearn-hero.mp4"
+                  poster="/brand/viewearn-logo.png"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-label="ViewEarn animated logo — Turn social media views into income."
+                  className="w-full h-auto aspect-video object-cover block"
+                />
               </div>
 
               <div className="glass-card p-5 space-y-3 max-w-md mx-auto">
