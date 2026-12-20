@@ -65,9 +65,9 @@ const FAQ_GROUPS = [
     topic: "Payments & Withdrawals (PKR)",
     items: [
       {
-        question: "How do I withdraw earnings to JazzCash, Easypaisa, or Bank Transfer?",
+        question: "When and how do I get paid via JazzCash, Easypaisa, or Bank Transfer?",
         answer:
-          "Open the Withdrawals page inside the Member Portal, enter an amount at or above the minimum threshold (default Rs. 500), select JazzCash, Easypaisa, or Bank Transfer, confirm your account number twice, and submit. Admin reviews and settles payouts with a transaction reference ID.",
+          "Scheduled payouts are processed twice a month on the 1st and 15th (Asia/Karachi PKT; shifted to the next business day on weekends) for verified earnings above the minimum payout amount (default Rs. 1,000). Balances below the minimum roll over automatically to the next cycle.",
       },
       {
         question: "What is the difference between Pending, Approved, and Withdrawable Balance?",

@@ -28,6 +28,12 @@ export async function PATCH(
     const { id } = await context.params;
     const body = await req.json();
 
+    const existing = await prisma.campaign.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Campaign not found." }, { status: 404 });
+    }
+
+    const reason = String(body.reason || body.holdReason || body.stoppedReason || "Updated by admin");
     const updated = await prisma.campaign.update({
       where: { id },
       data: {
@@ -50,6 +56,8 @@ export async function PATCH(
           ? { maxPayableViewsPerPost: Number(body.maxPayableViewsPerPost) }
           : {}),
         ...(body.status !== undefined ? { status: body.status as CampaignStatus } : {}),
+        ...(body.holdReason !== undefined ? { holdReason: String(body.holdReason) } : {}),
+        ...(body.stoppedReason !== undefined ? { stoppedReason: String(body.stoppedReason) } : {}),
         ...(body.allowedPlatforms !== undefined
           ? { allowedPlatforms: body.allowedPlatforms as SocialPlatform[] }
           : {}),
@@ -58,6 +66,18 @@ export async function PATCH(
         ...(body.thumbnailUrl !== undefined ? { thumbnailUrl: String(body.thumbnailUrl) } : {}),
       },
     });
+
+    if (body.status && body.status !== existing.status) {
+      await prisma.campaignStatusHistory.create({
+        data: {
+          campaignId: id,
+          fromStatus: existing.status,
+          toStatus: String(body.status),
+          actorEmail: admin.email,
+          reason,
+        },
+      });
+    }
 
     await recordAuditLog({
       actorId: admin.id,
@@ -85,6 +105,24 @@ export async function DELETE(
   try {
     const admin = await requireAdmin();
     const { id } = await context.params;
+    const subCount = await prisma.submission.count({ where: { campaignId: id } });
+    if (subCount > 0) {
+      // Soft-delete only once a campaign has submissions or transactions
+      await prisma.campaign.update({
+        where: { id },
+        data: { status: CampaignStatus.ARCHIVED, stoppedReason: "Archived (soft-removed) by admin." },
+      });
+      await prisma.campaignStatusHistory.create({
+        data: {
+          campaignId: id,
+          fromStatus: "ACTIVE",
+          toStatus: CampaignStatus.ARCHIVED,
+          actorEmail: admin.email,
+          reason: "Soft-removed because campaign has linked submissions/ledger history.",
+        },
+      });
+      return NextResponse.json({ ok: true, archived: true });
+    }
     await prisma.campaign.delete({ where: { id } });
 
     await recordAuditLog({

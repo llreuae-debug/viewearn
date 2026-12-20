@@ -6,6 +6,7 @@ import {
   isSafeExternalUrl,
   normalizePostUrl,
 } from "../src/lib/calculations";
+import { getNextPayoutInfo } from "../src/lib/payout-schedule";
 
 const expectedTable = [
   { views: 100_000, charge: 750, reward: 500, margin: 250 },
@@ -38,4 +39,11 @@ assert.equal(isSafeExternalUrl("http://127.0.0.1:5432/admin"), false);
 assert.equal(isSafeExternalUrl("http://169.254.169.254/latest/meta-data"), false);
 assert.equal(isSafeExternalUrl("http://localhost:3000/api/admin"), false);
 
-console.log("ALL UNIT TESTS PASSED (7 reward tiers, custom rates, URL normalization, SSRF guard).");
+// Scheduled payout calendar (1st & 15th)
+const midMonth = getNextPayoutInfo(new Date("2026-12-05T00:00:00Z"), 5, 1000);
+assert.equal(midMonth.nextPayoutDate.getUTCDate(), 15);
+const startNextMonth = getNextPayoutInfo(new Date("2026-12-20T00:00:00Z"), 5, 1000);
+assert.equal(startNextMonth.nextPayoutDate.getUTCDate(), 1);
+assert.equal(startNextMonth.minPayoutPkr, 1000);
+
+console.log("ALL UNIT TESTS PASSED (7 reward tiers, custom rates, URL normalization, SSRF guard, 1st/15th payout schedule).");

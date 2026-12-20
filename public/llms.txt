@@ -9,7 +9,7 @@
 - Formula: Reward (PKR) = (Verified Eligible Views / 1,000,000) * Promoter Rate per Million
 - Supported Platforms: TikTok, Instagram Reels, Facebook, YouTube Shorts, YouTube
 - Supported Payout Methods in Pakistan: JazzCash, Easypaisa, Bank Transfer (PKR)
-- Minimum Withdrawal: Rs. 500 (configurable by admin)
+- Payout Schedule: Twice monthly on the 1st and 15th of every month (Asia/Karachi PKT) for verified earnings above the minimum payout amount (default Rs. 1,000). Balances below minimum roll over automatically.
 - Membership Fee: One-time Rs. 1,000 lifetime membership (no monthly renewal fees). Not an investment or earnings guarantee.
 - Anti-Fraud Policy: Duplicate URL blocking, screenshot SHA-256 checks, fraud risk scoring, incremental rewarded views tracking (one post is never paid twice for the same views), and atomic campaign budget caps.
 

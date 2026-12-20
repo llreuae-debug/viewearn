@@ -32,10 +32,17 @@ enum PaymentMethod {
 }
 
 enum CampaignStatus {
-  ACTIVE
-  PAUSED
-  COMPLETED
   DRAFT
+  SCHEDULED
+  ACTIVE
+  ON_HOLD
+  PAUSED
+  AUTO_PAUSED_BUDGET
+  AUTO_STOPPED_TARGET
+  ENDED
+  COMPLETED
+  STOPPED
+  ARCHIVED
 }
 
 enum AssetType {
@@ -193,6 +200,10 @@ model Campaign {
   startDate                DateTime
   endDate                  DateTime
   status                   CampaignStatus     @default(ACTIVE)
+  holdReason               String?
+  stoppedReason            String?
+  autoStopOnTarget         Boolean            @default(true)
+  autoStopOnBudget         Boolean            @default(true)
   isDemo                   Boolean            @default(false)
   assets                   PromotionalAsset[]
   submissions              Submission[]
@@ -352,7 +363,11 @@ model PlatformSetting {
   defaultCampaignChargePerMillion Float    @default(7500)
   defaultPromoterRewardPerMillion Float    @default(5000)
   defaultPlatformMarginPerMillion Float    @default(2500)
-  minWithdrawalPkr                Float    @default(500)
+  minWithdrawalPkr                Float    @default(1000)
+  payoutDays                      String   @default("1,15")
+  payoutCutoffDaysBefore          Int      @default(5)
+  payoutHoldDays                  Int      @default(7)
+  timezone                        String   @default("Asia/Karachi")
   referralBonusPkr                Float    @default(250)
   referralBonusPercent            Float    @default(5)
   registrationFeePkr              Float    @default(0)
@@ -422,4 +437,58 @@ model AuthIdentity {
 
   @@unique([provider, providerUserId])
   @@index([userId])
+}
+
+model PayoutBatch {
+  id             String       @id @default(cuid())
+  batchCode      String       @unique
+  cycleDate      DateTime
+  cutoffDate     DateTime
+  totalAmountPkr Float        @default(0)
+  promotersCount Int          @default(0)
+  status         String       @default("DRAFT")
+  createdById    String?
+  approvedById   String?
+  processedAt    DateTime?
+  items          PayoutItem[]
+  createdAt      DateTime     @default(now())
+}
+
+model PayoutItem {
+  id                String      @id @default(cuid())
+  batchId           String
+  batch             PayoutBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  userId            String
+  amountPkr         Float
+  method            PaymentMethod
+  accountHolderName String
+  accountNumber     String
+  status            String      @default("SCHEDULED")
+  txnId             String?     @unique
+  failureReason     String?
+  createdAt         DateTime    @default(now())
+
+  @@index([batchId])
+  @@index([userId])
+}
+
+model CampaignStatusHistory {
+  id         String   @id @default(cuid())
+  campaignId String
+  fromStatus String
+  toStatus   String
+  actorEmail String?
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@index([campaignId])
+}
+
+model AdminPasswordHistory {
+  id           String   @id @default(cuid())
+  adminId      String
+  passwordHash String
+  changedAt    DateTime @default(now())
+
+  @@index([adminId])
 }

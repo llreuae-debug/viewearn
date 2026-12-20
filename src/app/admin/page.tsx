@@ -32,7 +32,7 @@ import {
 } from "recharts";
 import { ViewEarnLogo } from "@/components/ViewEarnLogo";
 
-type Tab = "overview" | "submissions" | "campaigns" | "members" | "withdrawals" | "settings" | "audit";
+type Tab = "overview" | "submissions" | "campaigns" | "members" | "payouts" | "withdrawals" | "settings" | "security" | "audit";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -57,6 +57,16 @@ export default function AdminDashboardPage() {
   const [settings, setSettings] = useState<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [payoutData, setPayoutData] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [ledgerModal, setLedgerModal] = useState<{ user: any; transactions: any[] } | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [creditTarget, setCreditTarget] = useState<any | null>(null);
+  const [creditAmount, setCreditAmount] = useState("500");
+  const [creditType, setCreditType] = useState("BONUS");
+  const [creditReason, setCreditReason] = useState("");
+  const [pwForm, setPwForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
 
   // Verification modal state
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,7 +113,7 @@ export default function AdminDashboardPage() {
   }
 
   const refreshAll = useCallback(async () => {
-    const [ov, sub, camp, mem, wd, setRes, logRes] = await Promise.all([
+    const [ov, sub, camp, mem, wd, setRes, logRes, payRes] = await Promise.all([
       fetch("/api/admin/overview").then((r) => r.json()),
       fetch("/api/submissions?scope=all").then((r) => r.json()),
       fetch("/api/campaigns?all=true").then((r) => r.json()),
@@ -111,6 +121,7 @@ export default function AdminDashboardPage() {
       fetch("/api/admin/withdrawals").then((r) => r.json()),
       fetch("/api/admin/settings").then((r) => r.json()),
       fetch("/api/admin/audit-logs").then((r) => r.json()),
+      fetch("/api/admin/payout-batches").then((r) => r.json()),
     ]);
     if (ov.kpis) setOverview(ov);
     if (sub.submissions) setSubmissions(sub.submissions);
@@ -119,6 +130,7 @@ export default function AdminDashboardPage() {
     if (wd.withdrawals) setWithdrawals(wd.withdrawals);
     if (setRes.settings) setSettings(setRes.settings);
     if (logRes.logs) setAuditLogs(logRes.logs);
+    if (payRes.schedule) setPayoutData(payRes);
   }, []);
 
   useEffect(() => {
@@ -202,14 +214,94 @@ export default function AdminDashboardPage() {
   }
 
   async function toggleCampaignStatus(id: string, nextStatus: string) {
+    const reason =
+      window.prompt(`Enter reason for setting campaign to ${nextStatus}:`, `Admin set ${nextStatus}`) ||
+      `Admin set ${nextStatus}`;
     const res = await fetch(`/api/campaigns/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: nextStatus }),
+      body: JSON.stringify({
+        status: nextStatus,
+        reason,
+        ...(nextStatus === "ON_HOLD" ? { holdReason: reason } : {}),
+        ...(nextStatus === "STOPPED" || nextStatus === "ARCHIVED" ? { stoppedReason: reason } : {}),
+      }),
     });
     if (res.ok) {
       showNotice(`Campaign updated to ${nextStatus}.`);
       await refreshAll();
+    } else {
+      showError("Failed to update campaign status.");
+    }
+  }
+
+  async function openLedger(userId: string) {
+    const res = await fetch(`/api/admin/users/${userId}/ledger`);
+    const data = await res.json();
+    if (data.user) setLedgerModal(data);
+    else showError(data.error || "Could not load promoter ledger.");
+  }
+
+  async function handleSendManualCredit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!creditTarget) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/admin/manual-credit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: creditTarget.id,
+          amountPkr: Number(creditAmount),
+          creditType,
+          reason: creditReason,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) showError(data.error || "Failed to send credit.");
+      else {
+        showNotice(`Manual ${creditType} applied! New balance: ${formatPkr(data.balanceAfterPkr)}.`);
+        setCreditTarget(null);
+        setCreditReason("");
+        await refreshAll();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleGenerateBatch() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/admin/payout-batches", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) showError(data.error || "Could not generate batch.");
+      else {
+        showNotice(`Draft Payout Batch ${data.batch.batchCode} generated for ${data.batch.promotersCount} promoters.`);
+        await refreshAll();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const res = await fetch("/api/admin/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pwForm),
+      });
+      const data = await res.json();
+      if (!res.ok) showError(data.error || "Could not change password.");
+      else {
+        showNotice(data.message);
+        setPwForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      }
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -277,12 +369,14 @@ export default function AdminDashboardPage() {
   }
 
   const tabs: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "overview", label: "Overview & Reports", icon: BarChart3 },
-    { id: "submissions", label: `View Verification (${overview?.kpis?.pendingSubmissions ?? 0})`, icon: FileCheck2 },
+    { id: "overview", label: "Overview", icon: BarChart3 },
+    { id: "submissions", label: `Verify (${overview?.kpis?.pendingSubmissions ?? 0})`, icon: FileCheck2 },
     { id: "campaigns", label: "Campaigns & Ads", icon: Megaphone },
-    { id: "members", label: "Members & Wallets", icon: Users },
-    { id: "withdrawals", label: `Withdrawals (${overview?.kpis?.pendingWithdrawalsCount ?? 0})`, icon: Wallet },
-    { id: "settings", label: "Rates & Settings", icon: Settings },
+    { id: "members", label: "Promoters & Ledgers", icon: Users },
+    { id: "payouts", label: "Payouts (1st & 15th)", icon: Wallet },
+    { id: "withdrawals", label: `Requests (${overview?.kpis?.pendingWithdrawalsCount ?? 0})`, icon: Download },
+    { id: "settings", label: "Settings", icon: Settings },
+    { id: "security", label: "Profile & Security", icon: ShieldCheck },
     { id: "audit", label: "Audit Logs", icon: ScrollText },
   ];
 
@@ -682,10 +776,10 @@ export default function AdminDashboardPage() {
                     {c.status === "ACTIVE" ? (
                       <button
                         type="button"
-                        onClick={() => toggleCampaignStatus(c.id, "PAUSED")}
+                        onClick={() => toggleCampaignStatus(c.id, "ON_HOLD")}
                         className="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer"
                       >
-                        Pause Campaign
+                        Hold
                       </button>
                     ) : (
                       <button
@@ -693,11 +787,25 @@ export default function AdminDashboardPage() {
                         onClick={() => toggleCampaignStatus(c.id, "ACTIVE")}
                         className="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold cursor-pointer"
                       >
-                        Activate Campaign
+                        Resume
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => toggleCampaignStatus(c.id, "STOPPED")}
+                      className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold cursor-pointer"
+                    >
+                      Stop
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleCampaignStatus(c.id, "ARCHIVED")}
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+                    >
+                      Remove
+                    </button>
                     <span className="text-xs text-slate-500 self-center ml-auto">
-                      {c._count?.submissions ?? 0} submissions &middot; {formatViews(c.verifiedViewsTotal)} verified views
+                      {formatViews(c.verifiedViewsTotal)} / {formatViews(c.targetViews)} views
                     </span>
                   </div>
                 </div>
@@ -755,8 +863,27 @@ export default function AdminDashboardPage() {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openLedger(m.id)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold hover:bg-slate-200 cursor-pointer"
+                        >
+                          Ledger
+                        </button>
                         {m.role !== "ADMIN" && (
                           <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCreditTarget(m);
+                                setCreditAmount("500");
+                                setCreditType("BONUS");
+                                setCreditReason("");
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 cursor-pointer"
+                            >
+                              Send Amount
+                            </button>
                             <button
                               type="button"
                               onClick={() =>
@@ -770,19 +897,6 @@ export default function AdminDashboardPage() {
                             >
                               {m.status === "ACTIVE" ? "Suspend" : "Activate"}
                             </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateMember(
-                                  m.id,
-                                  { socialVerified: !m.socialVerified },
-                                  `Toggled social verification for ${m.fullName}.`
-                                )
-                              }
-                              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 cursor-pointer"
-                            >
-                              {m.socialVerified ? "Unverify Social" : "Verify Social"}
-                            </button>
                           </>
                         )}
                       </td>
@@ -791,6 +905,138 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* TAB: SCHEDULED PAYOUTS (1st & 15th PKT) */}
+        {tab === "payouts" && payoutData && (
+          <div className="space-y-6">
+            <div className="rounded-2xl ve-hero text-white p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs text-amber-300 font-bold">Scheduled Payout Cycle (Asia/Karachi PKT)</p>
+                <h2 className="text-2xl font-extrabold mt-1">
+                  Next Payout: {payoutData.schedule.label} ({payoutData.schedule.daysRemaining} days left)
+                </h2>
+                <p className="text-xs text-slate-200 mt-1">
+                  Includes verified earnings up to cutoff <strong>{payoutData.schedule.cutoffLabel}</strong> &middot;
+                  Minimum payout: <strong>{formatPkr(payoutData.schedule.minPayoutPkr)}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleGenerateBatch}
+                className="cta-primary px-5 py-3 text-xs font-bold cursor-pointer"
+              >
+                {busy ? "Generating..." : "Generate Draft Payout Batch"}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-2xl bg-white border border-slate-200 p-5">
+                <p className="text-xs text-slate-500">Eligible Promoters (≥ Min)</p>
+                <p className="text-2xl font-extrabold font-mono text-emerald-700 mt-1">{payoutData.preview.eligibleCount}</p>
+              </div>
+              <div className="rounded-2xl bg-white border border-slate-200 p-5">
+                <p className="text-xs text-slate-500">Estimated Batch Total</p>
+                <p className="text-2xl font-extrabold font-mono text-[#071B4D] mt-1">{formatPkr(payoutData.preview.estimatedTotalPkr)}</p>
+              </div>
+              <div className="rounded-2xl bg-white border border-slate-200 p-5">
+                <p className="text-xs text-slate-500">Below Min (Roll Over)</p>
+                <p className="text-2xl font-extrabold font-mono text-amber-600 mt-1">{payoutData.preview.rolloverCount}</p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100">
+                <h3 className="text-base font-bold text-slate-900">Payout Batches ({payoutData.batches.length})</h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead>
+                    <tr className="bg-slate-50 text-xs text-slate-500 border-b border-slate-200">
+                      <th className="py-3 px-4 font-semibold">Batch Code</th>
+                      <th className="py-3 px-4 font-semibold">Cycle Date</th>
+                      <th className="py-3 px-4 font-semibold text-right">Promoters</th>
+                      <th className="py-3 px-4 font-semibold text-right">Total Amount</th>
+                      <th className="py-3 px-4 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {payoutData.batches.length === 0 ? (
+                      <tr><td colSpan={5} className="py-6 text-center text-slate-400 text-xs">No batches generated yet. Click &ldquo;Generate Draft Payout Batch&rdquo; above.</td></tr>
+                    ) : (
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      payoutData.batches.map((b: any) => (
+                        <tr key={b.id}>
+                          <td className="py-3 px-4 font-mono font-bold text-xs">{b.batchCode}</td>
+                          <td className="py-3 px-4 text-xs">{new Date(b.cycleDate).toLocaleDateString("en-PK")}</td>
+                          <td className="py-3 px-4 text-right font-mono">{b.promotersCount}</td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-emerald-700">{formatPkr(b.totalAmountPkr)}</td>
+                          <td className="py-3 px-4"><span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800">{b.status}</span></td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: PROFILE & SECURITY (CHANGE PASSWORD) */}
+        {tab === "security" && (
+          <div className="max-w-xl rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-5">
+            <div>
+              <h2 className="text-lg font-extrabold text-[#071B4D]">Admin Profile &amp; Security</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Primary Super Admin email: <strong className="font-mono text-slate-800">llre.uae@gmail.com</strong> &middot; Current session: <span className="font-mono">{adminEmail}</span>
+              </p>
+            </div>
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Current Password *</label>
+                <input
+                  type="password"
+                  required
+                  value={pwForm.currentPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">New Password (min 12 chars, A-Z, a-z, 0-9, symbol) *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={12}
+                  value={pwForm.newPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={12}
+                  value={pwForm.confirmPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="cta-primary px-6 py-3 text-sm cursor-pointer"
+              >
+                {busy ? "Updating..." : "Change Admin Password"}
+              </button>
+              <p className="text-[11px] text-slate-500">
+                Reuses of your last 5 passwords are blocked. All password updates are recorded in the append-only Audit Log.
+              </p>
+            </form>
           </div>
         )}
 
@@ -987,6 +1233,126 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </main>
+
+      {/* Per-Promoter Ledger Modal */}
+      {ledgerModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-extrabold text-[#071B4D]">
+                  Promoter Ledger: {ledgerModal.user.fullName}
+                </h3>
+                <p className="text-xs text-slate-500 font-mono">
+                  {ledgerModal.user.promoterId} &middot; Withdrawable: {formatPkr(ledgerModal.user.wallet?.withdrawableBalancePkr ?? 0)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLedgerModal(null)}
+                className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <th className="py-2.5 px-3 font-semibold">Ref</th>
+                    <th className="py-2.5 px-3 font-semibold">Type</th>
+                    <th className="py-2.5 px-3 font-semibold">Description</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Balance After</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {ledgerModal.transactions.map((t) => (
+                    <tr key={t.id}>
+                      <td className="py-2.5 px-3 font-mono">{t.referenceId}</td>
+                      <td className="py-2.5 px-3 font-semibold">{t.type}</td>
+                      <td className="py-2.5 px-3 text-slate-600">{t.description}</td>
+                      <td className={`py-2.5 px-3 text-right font-mono font-bold ${t.amountPkr >= 0 ? "text-emerald-700" : "text-red-600"}`}>
+                        {t.amountPkr >= 0 ? "+" : ""}{formatPkr(t.amountPkr)}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono">{formatPkr(t.balanceAfterPkr)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Manual Credit / Send Amount Modal */}
+      {creditTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
+            <h3 className="text-lg font-extrabold text-[#071B4D]">Send Manual Credit / Amount</h3>
+            <p className="text-xs text-slate-500">
+              Recipient: <strong>{creditTarget.fullName}</strong> ({creditTarget.promoterId})
+            </p>
+            <form onSubmit={handleSendManualCredit} className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Type</label>
+                  <select
+                    value={creditType}
+                    onChange={(e) => setCreditType(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                  >
+                    <option value="BONUS">Bonus</option>
+                    <option value="CORRECTION">Correction</option>
+                    <option value="GOODWILL">Goodwill</option>
+                    <option value="REFERRAL">Referral</option>
+                    <option value="DEBIT">Debit / Clawback</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Amount (PKR)</label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    value={creditAmount}
+                    onChange={(e) => setCreditAmount(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Mandatory Reason (min 5 chars)</label>
+                <textarea
+                  required
+                  minLength={5}
+                  rows={2}
+                  value={creditReason}
+                  onChange={(e) => setCreditReason(e.target.value)}
+                  placeholder="Reason recorded in immutable ledger & audit log..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setCreditTarget(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="cta-primary px-5 py-2 text-xs font-bold cursor-pointer"
+                >
+                  {busy ? "Sending..." : "Confirm & Record in Ledger"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* View Verification Modal */}
       {verifyTarget && (

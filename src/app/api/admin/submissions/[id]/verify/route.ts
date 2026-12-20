@@ -149,20 +149,49 @@ export async function POST(
         },
       });
 
-      // Update campaign spend and auto-pause if budget is exhausted
+      // Update campaign spend and auto-stop on budget exhausted OR target views reached
       if (deltaViews > 0 || chargeDeltaPkr > 0) {
         const newSpent = Math.round((campaign.spentPkr + chargeDeltaPkr) * 100) / 100;
-        const shouldPause = newSpent >= campaign.budgetPkr;
-        campaignAutoPaused = shouldPause;
+        const newTotalViews = campaign.verifiedViewsTotal + deltaViews;
+        const hitBudget = campaign.autoStopOnBudget && newSpent >= campaign.budgetPkr;
+        const hitTarget = campaign.autoStopOnTarget && newTotalViews >= campaign.targetViews;
+        campaignAutoPaused = hitBudget || hitTarget;
+
+        const nextStatus = hitTarget
+          ? CampaignStatus.AUTO_STOPPED_TARGET
+          : hitBudget
+          ? CampaignStatus.AUTO_PAUSED_BUDGET
+          : undefined;
 
         await tx.campaign.update({
           where: { id: campaign.id },
           data: {
             spentPkr: newSpent,
             verifiedViewsTotal: { increment: deltaViews },
-            ...(shouldPause ? { status: CampaignStatus.PAUSED } : {}),
+            ...(nextStatus
+              ? {
+                  status: nextStatus,
+                  stoppedReason: hitTarget
+                    ? "Auto-stopped: target verified views reached."
+                    : "Auto-paused: approved campaign budget exhausted.",
+                }
+              : {}),
           },
         });
+
+        if (nextStatus) {
+          await tx.campaignStatusHistory.create({
+            data: {
+              campaignId: campaign.id,
+              fromStatus: campaign.status,
+              toStatus: nextStatus,
+              actorEmail: "system",
+              reason: hitTarget
+                ? `Target views reached (${newTotalViews.toLocaleString("en-PK")} / ${campaign.targetViews.toLocaleString("en-PK")})`
+                : `Campaign budget exhausted (Rs. ${newSpent} / Rs. ${campaign.budgetPkr})`,
+            },
+          });
+        }
       }
 
       // Update promoter wallet & record transaction
