@@ -18,6 +18,13 @@ import {
   ArrowUpRight,
   HelpCircle,
 } from "lucide-react";
+import {
+  TikTokIcon,
+  InstagramIcon,
+  FacebookIcon,
+  YouTubeShortsIcon,
+  YouTubeIcon,
+} from "@/components/SocialIcons";
 
 export interface HomeCampaign {
   id: string;
@@ -35,11 +42,41 @@ export interface HomeCampaign {
 }
 
 const PLATFORMS = [
-  { name: "TikTok", format: "9:16 Vertical Reels", reach: "Fastest organic discovery in Pakistan" },
-  { name: "Instagram Reels", format: "9:16 & 1:1 Video", reach: "High-intent lifestyle & retail audiences" },
-  { name: "Facebook", format: "Reels, Feed & Watch", reach: "Broad nationwide reach across all cities" },
-  { name: "YouTube Shorts", format: "9:16 Short Video", reach: "Sustained search & feed views" },
-  { name: "YouTube", format: "16:9 Long-form Video", reach: "Deep tech, finance & explainer reach" },
+  {
+    name: "TikTok",
+    format: "9:16 Vertical Reels",
+    reach: "Fastest organic discovery in Pakistan",
+    Icon: TikTokIcon,
+    badgeBg: "bg-slate-950/70 text-white border-cyan-400/40",
+  },
+  {
+    name: "Instagram Reels",
+    format: "9:16 & 1:1 Video",
+    reach: "High-intent lifestyle & retail audiences",
+    Icon: InstagramIcon,
+    badgeBg: "bg-gradient-to-br from-pink-500/80 via-rose-500/80 to-amber-400/80 text-white border-pink-300/40",
+  },
+  {
+    name: "Facebook",
+    format: "Reels, Feed & Watch",
+    reach: "Broad nationwide reach across all cities",
+    Icon: FacebookIcon,
+    badgeBg: "bg-blue-600/80 text-white border-blue-300/40",
+  },
+  {
+    name: "YouTube Shorts",
+    format: "9:16 Short Video",
+    reach: "Sustained search & feed views",
+    Icon: YouTubeShortsIcon,
+    badgeBg: "bg-red-600/85 text-white border-red-300/40",
+  },
+  {
+    name: "YouTube",
+    format: "16:9 Long-form Video",
+    reach: "Deep tech, finance & explainer reach",
+    Icon: YouTubeIcon,
+    badgeBg: "bg-red-700/85 text-white border-red-300/40",
+  },
 ];
 
 const FAQS = [
@@ -342,14 +379,22 @@ export function HomeClient({
             <h2 className="text-3xl font-extrabold tracking-tight">{t("platforms.heading")}</h2>
             <p className="mt-2 text-slate-200">{t("platforms.sub")}</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {PLATFORMS.map((p) => (
-              <div key={p.name} className="glass-card p-5">
-                <p className="text-base font-bold text-white">{p.name}</p>
-                <p className="text-xs font-semibold text-emerald-300 mt-1">{p.format}</p>
-                <p className="text-xs text-slate-200 mt-2.5 leading-relaxed">{p.reach}</p>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
+            {PLATFORMS.map((p) => {
+              const Icon = p.Icon;
+              return (
+                <div key={p.name} className="glass-card p-5 flex flex-col h-full min-w-0">
+                  <span
+                    className={`w-11 h-11 rounded-xl border flex items-center justify-center mb-4 shadow-sm shrink-0 ${p.badgeBg}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <p className="text-base font-bold text-white">{p.name}</p>
+                  <p className="text-xs font-semibold text-emerald-300 mt-1">{p.format}</p>
+                  <p className="text-xs text-slate-200 mt-2.5 leading-relaxed">{p.reach}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
