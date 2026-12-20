@@ -8,12 +8,22 @@ import { PaymentMethod, PromoterType, UserRole, UserStatus } from "@prisma/clien
 
 const OAUTH_COOKIE = "ve_oauth_pkce";
 
+function getPublicOrigin(req: Request): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "");
+  if (configured && !configured.includes("0.0.0.0")) return configured;
+  const fwdHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const fwdProto = req.headers.get("x-forwarded-proto") || "https";
+  if (fwdHost && !fwdHost.includes("0.0.0.0")) return `${fwdProto}://${fwdHost}`;
+  return "https://viewearn.store";
+}
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  const publicOrigin = getPublicOrigin(req);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const errorParam = url.searchParams.get("error");
-  const loginUrl = new URL("/login", url.origin);
+  const loginUrl = new URL("/login", publicOrigin);
 
   if (errorParam) {
     loginUrl.searchParams.set("error", "google_cancelled");
@@ -178,7 +188,7 @@ export async function GET(req: Request) {
     });
 
     // New Google users go to /activate (Rs. 1,000 lifetime membership); returning users go to /dashboard
-    const dest = new URL(isNewUser ? "/activate" : user.role === "ADMIN" ? "/admin" : "/dashboard", url.origin);
+    const dest = new URL(isNewUser ? "/activate" : user.role === "ADMIN" ? "/admin" : "/dashboard", publicOrigin);
     return NextResponse.redirect(dest);
   } catch (err) {
     console.error("Google OAuth callback error:", err);

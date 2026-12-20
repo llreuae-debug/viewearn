@@ -10,7 +10,9 @@ function base64Url(buf: Buffer): string {
 export async function GET(req: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const reqOrigin = new URL(req.url).origin;
+  const fwdHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const fwdProto = req.headers.get("x-forwarded-proto") || "https";
+  const reqOrigin = fwdHost && !fwdHost.includes("0.0.0.0") ? `${fwdProto}://${fwdHost}` : "https://viewearn.store";
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || reqOrigin).replace(/\/+$/, "");
   // Matches Google Cloud redirect_uris: ["https://viewearn.store/login"].
   // src/middleware.ts rewrites /login?code=...&state=... to /api/auth/google/callback automatically.
