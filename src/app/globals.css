@@ -31,6 +31,10 @@
     --radius-lg: 20px;
     --radius-md: 14px;
     --radius-sm: 10px;
+    --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+    --font-naskh: "Noto Naskh Arabic", "Noto Nastaliq Urdu", sans-serif;
   }
 
   html {

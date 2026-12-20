@@ -1,37 +1,8 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { FloatingHelpWidget } from "@/components/FloatingHelpWidget";
 import { JsonLd, SITE_URL, organizationSchema, websiteSchema } from "@/components/JsonLd";
 import "./globals.css";
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const notoUrdu = Noto_Nastaliq_Urdu({
-  subsets: ["arabic"],
-  variable: "--font-urdu",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const notoNaskh = Noto_Naskh_Arabic({
-  subsets: ["arabic"],
-  variable: "--font-naskh",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 export const viewport = {
   themeColor: "#0B2A6F",
@@ -113,11 +84,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      dir="ltr"
-      className={`${jakarta.variable} ${jetbrains.variable} ${notoUrdu.variable} ${notoNaskh.variable}`}
-    >
+    <html lang="en" dir="ltr">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="font-[family-name:var(--font-jakarta)] bg-[#F6F8FC] text-[#0F172A] min-h-screen antialiased transition-colors">
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <LanguageProvider>
