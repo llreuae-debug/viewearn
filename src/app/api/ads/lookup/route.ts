@@ -1,22 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { DEMO_AD_POSTS } from "@/lib/marketplace";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const raw = (searchParams.get("id") || "").trim().toUpperCase();
 
   if (!process.env.DATABASE_URL) {
-    const matches = raw
-      ? DEMO_AD_POSTS.filter(
-          (a) =>
-            a.displayId.toUpperCase().includes(raw) ||
-            a.advertiserId.toUpperCase().includes(raw) ||
-            a.title.toUpperCase().includes(raw) ||
-            a.brandName.toUpperCase().includes(raw)
-        )
-      : DEMO_AD_POSTS;
-    return NextResponse.json({ adPosts: matches, mode: "demo" });
+    return NextResponse.json({ adPosts: [], mode: "live" });
   }
 
   try {
@@ -34,10 +24,6 @@ export async function GET(req: Request) {
       orderBy: { createdAt: "desc" },
       take: 30,
     });
-
-    if (rows.length === 0 && !raw) {
-      return NextResponse.json({ adPosts: DEMO_AD_POSTS, mode: "demo" });
-    }
 
     const adPosts = rows.map((r) => ({
       displayId: r.displayId,
@@ -57,12 +43,11 @@ export async function GET(req: Request) {
       publisherPostsCount: 0,
       deadline: r.publishDeadline ? r.publishDeadline.toISOString().slice(0, 10) : "Open",
       status: r.status,
-      isDemo: false,
     }));
 
     return NextResponse.json({ adPosts, mode: "live" });
   } catch (err) {
     console.error("Ad lookup error:", err);
-    return NextResponse.json({ adPosts: DEMO_AD_POSTS, mode: "demo" });
+    return NextResponse.json({ adPosts: [], mode: "live" });
   }
 }

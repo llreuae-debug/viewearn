@@ -138,7 +138,7 @@ export default function PromotionCenterPage() {
                     <div>
                       <div className="flex items-center justify-between mb-3">
                         <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                          {c.status} {c.isDemo ? "• Demo Data" : ""}
+                          {c.status}
                         </span>
                         <span className="text-xs font-mono text-slate-300">
                           Duration: {c.videoDuration}

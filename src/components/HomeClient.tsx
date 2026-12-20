@@ -295,8 +295,9 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* Promotional Campaign Previews */}
-      <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      {/* Promotional Campaign Previews (hidden when no live campaigns exist) */}
+      {campaigns.length > 0 && (
+        <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">{t("campaigns.heading")}</h2>
@@ -322,13 +323,13 @@ export function HomeClient({
                 <div className="relative aspect-video bg-slate-900 overflow-hidden">
                   <img src={c.thumbnailUrl} alt={c.title} className="w-full h-full object-cover" />
                   <span className="absolute top-3 start-3 px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-950/80 text-white backdrop-blur-xs">
-                    {c.isDemo ? "DEMO DATA" : c.category}
+                    {c.category}
                   </span>
                   <span className="absolute bottom-3 end-3 px-2 py-0.5 rounded bg-slate-950/80 text-white text-[11px] font-mono">
                     {c.videoDuration}
                   </span>
                 </div>
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div>
                     <p className="text-xs font-semibold text-blue-600">{c.brandName}</p>
                     <h3 className="text-sm font-bold text-slate-900 mt-1 line-clamp-2">{c.title}</h3>
@@ -337,7 +338,7 @@ export function HomeClient({
 
                   <div className="space-y-3 pt-2 border-t border-slate-100">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Promoter Rate</span>
+                      <span className="text-slate-500">Publisher Rate</span>
                       <span className="font-bold text-emerald-700 font-[family-name:var(--font-mono)]">
                         {formatPkr(c.promoterRewardPerMillion)} / 1M
                       </span>
@@ -365,6 +366,7 @@ export function HomeClient({
           })}
         </div>
       </section>
+      )}
 
       {/* Supported Social Platforms with Glass Cards */}
       <section className="py-16 mesh-navy text-white">

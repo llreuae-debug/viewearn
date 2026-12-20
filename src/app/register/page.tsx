@@ -6,7 +6,6 @@ import { Suspense, useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ViewEarnLogo } from "@/components/ViewEarnLogo";
-import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   Check,
@@ -32,44 +31,7 @@ interface CampaignOption {
   isDemo?: boolean;
 }
 
-const DEMO_CAMPAIGNS: CampaignOption[] = [
-  {
-    id: "demo-1",
-    title: "PayFast Pakistan — Zero-Fee Digital Wallet Launch",
-    brandName: "PayFast Pakistan",
-    thumbnailUrl: "/assets/demo/payfast-thumb.svg",
-    promoterRewardPerMillion: 5000,
-    allowedPlatforms: ["TIKTOK", "INSTAGRAM_REELS", "YOUTUBE_SHORTS", "FACEBOOK"],
-    isDemo: true,
-  },
-  {
-    id: "demo-2",
-    title: "Khaadi Winter Pret — 48-Hour Flash Collection",
-    brandName: "Khaadi Apparel",
-    thumbnailUrl: "/assets/demo/khaadi-thumb.svg",
-    promoterRewardPerMillion: 5000,
-    allowedPlatforms: ["INSTAGRAM_REELS", "TIKTOK", "FACEBOOK"],
-    isDemo: true,
-  },
-  {
-    id: "demo-3",
-    title: "Foodpanda Pro — Free Delivery Across Pakistan",
-    brandName: "Foodpanda Pakistan",
-    thumbnailUrl: "/assets/demo/foodpanda-thumb.svg",
-    promoterRewardPerMillion: 5500,
-    allowedPlatforms: ["TIKTOK", "INSTAGRAM_REELS", "YOUTUBE_SHORTS"],
-    isDemo: true,
-  },
-  {
-    id: "demo-4",
-    title: "Daraz Tech Clearance — Mega Electronics Sale",
-    brandName: "Daraz Pakistan",
-    thumbnailUrl: "/assets/demo/daraz-thumb.svg",
-    promoterRewardPerMillion: 5000,
-    allowedPlatforms: ["YOUTUBE", "FACEBOOK", "YOUTUBE_SHORTS"],
-    isDemo: true,
-  },
-];
+const DEMO_CAMPAIGNS: CampaignOption[] = [];
 
 const PK_CITIES = [
   "Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad",
@@ -492,7 +454,6 @@ function ApplicationWizardInner() {
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#071B4D]">
                   {isUr ? "دیکھیں ویو ارن کیسے کام کرتا ہے" : "Watch how ViewEarn works"}
                 </h2>
-                <GoogleAuthButton label={isUr ? "Google کے ساتھ جاری رکھیں" : "Continue with Google"} />
               </div>
 
               <div className="rounded-2xl overflow-hidden bg-[#071B4D] border border-[#D9E3F5] shadow-md">
@@ -591,11 +552,6 @@ function ApplicationWizardInner() {
                     >
                       <div className="relative aspect-video bg-slate-900">
                         <img src={c.thumbnailUrl} alt={c.title} className="w-full h-full object-cover" />
-                        {c.isDemo && (
-                          <span className="absolute top-2.5 start-2.5 px-2 py-0.5 rounded bg-slate-950/80 text-white text-[10px] font-bold">
-                            DEMO
-                          </span>
-                        )}
                         <span
                           className={`absolute top-2.5 end-2.5 w-7 h-7 rounded-full flex items-center justify-center border ${
                             picked ? "bg-[#1FA32A] border-[#1FA32A] text-white" : "bg-white/90 border-slate-300 text-transparent"

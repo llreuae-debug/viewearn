@@ -213,14 +213,8 @@ export default function JoinPage() {
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <Link
-                href="/api/auth/google"
-                className="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-[#071B4D] hover:bg-slate-50 transition-colors whitespace-nowrap"
-              >
-                {isUr ? "Google کے ساتھ جاری رکھیں" : "Continue with Google"}
-              </Link>
-              <Link
                 href="/login"
-                className="px-4 py-2.5 rounded-xl bg-[#0A5CD6] text-white text-xs font-bold hover:bg-blue-700 transition-colors whitespace-nowrap"
+                className="px-5 py-2.5 rounded-xl bg-[#0A5CD6] text-white text-xs font-bold hover:bg-blue-700 transition-colors whitespace-nowrap"
               >
                 {isUr ? "لاگ ان کریں" : "Member Login"}
               </Link>

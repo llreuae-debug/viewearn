@@ -5,22 +5,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Lock, ShieldCheck, UserCheck } from "lucide-react";
 import { ViewEarnLogo } from "@/components/ViewEarnLogo";
-import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "";
-  const urlError = searchParams.get("error") || "";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(
-    urlError ? `Google sign-in returned: ${urlError.replace(/_/g, " ")}. Please try again.` : ""
-  );
+  const [error, setError] = useState("");
 
   async function doLogin(loginEmail: string, loginPassword: string) {
     setError("");
@@ -33,9 +28,15 @@ function LoginFormInner() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Invalid credentials.");
+        setError(data.error || "Invalid email or password.");
       } else {
-        const dest = nextPath || (data.user.role === "ADMIN" ? "/admin" : "/dashboard");
+        const dest =
+          nextPath ||
+          (data.user.role === "ADMIN"
+            ? "/admin"
+            : data.user.role === "ADVERTISER"
+            ? "/advertiser/dashboard"
+            : "/dashboard");
         router.push(dest);
         router.refresh();
       }
@@ -60,19 +61,8 @@ function LoginFormInner() {
           </div>
           <h1 className="text-2xl font-extrabold text-[#071B4D]">Member Login</h1>
           <p className="text-sm text-slate-500">
-            Sign in to access your ViewEarn dashboard, campaigns, and PKR wallet.
+            Sign in with your registered email and password to access your ViewEarn dashboard.
           </p>
-        </div>
-
-        <GoogleAuthButton />
-
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200" />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="bg-white px-3 text-slate-400 font-medium">or sign in with email</span>
-          </div>
         </div>
 
         {error && (
@@ -87,6 +77,7 @@ function LoginFormInner() {
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -103,6 +94,7 @@ function LoginFormInner() {
             <input
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
@@ -113,41 +105,16 @@ function LoginFormInner() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#0A5CD6] hover:bg-blue-700 text-white font-bold text-sm transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        {/* Quick Demo Access */}
-        <div className="pt-5 border-t border-slate-200 space-y-2.5">
-          <p className="text-xs font-bold text-slate-500">Demo Accounts (For Testing)</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => doLogin("ali.khan@demo.viewearn.pk", "Promoter@1234")}
-              className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
-            >
-              <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-              Demo Promoter
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => doLogin("admin@viewearn.pk", "Admin@1234")}
-              className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-              Demo Admin
-            </button>
-          </div>
-        </div>
-
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center text-xs text-slate-500 pt-2 border-t border-slate-100">
           New to ViewEarn?{" "}
-          <Link href="/register" className="text-blue-600 font-semibold hover:underline">
-            Join as a Promoter
+          <Link href="/join" className="text-[#0A5CD6] font-semibold hover:underline">
+            Join as a Publisher or Advertiser
           </Link>
         </p>
       </div>

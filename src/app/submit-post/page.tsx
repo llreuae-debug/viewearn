@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import { PortalShell } from "@/components/PortalShell";
 import { CopyIdBadge } from "@/components/CopyIdBadge";
 import {
-  DEMO_AD_POSTS,
-  type DemoAdPost,
+  type AdPostItem,
   detectPlatformFromUrl,
 } from "@/lib/marketplace";
 import {
@@ -42,8 +41,10 @@ function makeRow(idx: number): PostRow {
 
 export default function SubmitPostPage() {
   const [lookupQuery, setLookupQuery] = useState("");
-  const [adPosts, setAdPosts] = useState<DemoAdPost[]>(DEMO_AD_POSTS);
-  const [selectedAd, setSelectedAd] = useState<DemoAdPost>(DEMO_AD_POSTS[0]);
+  const [adPosts, setAdPosts] = useState<AdPostItem[]>([]);
+  const [selectedAd, setSelectedAd] = useState<AdPostItem | null>(null);
+  const [manualAdPostId, setManualAdPostId] = useState("");
+  const [manualAdvertiserId, setManualAdvertiserId] = useState("");
   const [bulkText, setBulkText] = useState("");
   const [showPasteBox, setShowPasteBox] = useState(false);
 
@@ -69,8 +70,11 @@ export default function SubmitPostPage() {
       fetch(`/api/ads/lookup${q ? `?id=${encodeURIComponent(q)}` : ""}`)
         .then((r) => r.json())
         .then((d) => {
-          if (Array.isArray(d.adPosts) && d.adPosts.length > 0) {
+          if (Array.isArray(d.adPosts)) {
             setAdPosts(d.adPosts);
+            if (d.adPosts.length > 0 && !selectedAd) {
+              setSelectedAd(d.adPosts[0]);
+            }
           }
         })
         .catch(() => {});
@@ -116,6 +120,14 @@ export default function SubmitPostPage() {
     setError("");
     setSubmitting(true);
 
+    const targetAdPostId = selectedAd?.displayId || manualAdPostId.trim();
+    const targetAdvertiserId = selectedAd?.advertiserId || manualAdvertiserId.trim();
+    if (!targetAdPostId) {
+      setError("Please select a live Ad Post or enter an Ad Post ID (AP-YYYY-######).");
+      setSubmitting(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/publisher/posts/bulk", {
         method: "POST",
@@ -123,8 +135,8 @@ export default function SubmitPostPage() {
         body: JSON.stringify({
           rows: rows.map((r) => ({
             postUrl: r.postUrl.trim(),
-            adPostId: selectedAd.displayId,
-            advertiserId: selectedAd.advertiserId,
+            adPostId: targetAdPostId,
+            advertiserId: targetAdvertiserId || undefined,
             username: r.username.trim(),
             publishedDate: r.publishedDate,
             initialViews: Number(r.initialViews) || 0,
@@ -248,9 +260,6 @@ export default function SubmitPostPage() {
                 <h2 className="text-base font-extrabold text-[#071B4D]">
                   Step 1 — Select Ad Post (by Advertiser ID or Ad Post ID)
                 </h2>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  Demo ads labeled when DB is offline
-                </span>
               </div>
 
               <div className="relative">
@@ -259,55 +268,83 @@ export default function SubmitPostPage() {
                   type="text"
                   value={lookupQuery}
                   onChange={(e) => setLookupQuery(e.target.value)}
-                  placeholder="Enter Advertiser ID (ADV-100245) or Ad Post ID (AP-2026-000123)"
+                  placeholder="Search live ads by Advertiser ID (ADV-...) or Ad Post ID (AP-...)"
                   className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {adPosts.map((ad) => {
-                  const active = selectedAd.displayId === ad.displayId;
-                  return (
-                    <button
-                      key={ad.displayId}
-                      type="button"
-                      onClick={() => setSelectedAd(ad)}
-                      className={`text-left rounded-xl border p-3.5 space-y-2 transition-all cursor-pointer ${
-                        active
-                          ? "border-[#0A5CD6] bg-blue-50/70 ring-2 ring-blue-100"
-                          : "border-slate-200 bg-slate-50/50 hover:border-slate-300"
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center gap-1">
-                        <CopyIdBadge id={ad.displayId} />
-                        <CopyIdBadge id={ad.advertiserId} />
-                      </div>
-                      <p className="text-xs font-extrabold text-[#071B4D] line-clamp-1">{ad.title}</p>
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-mono font-bold text-[#0A5CD6]">{ad.trackingTag}</span>
-                        <span className="font-bold text-[#1FA32A]">
-                          Rs. {ad.rateRewardPerMillion.toLocaleString("en-PK")}/1M
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              {adPosts.length === 0 ? (
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                  <p className="text-xs text-slate-600">
+                    No live Ad Posts are currently listed. Check back soon, or enter an assigned Ad Post ID and Advertiser ID directly below:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={manualAdPostId}
+                      onChange={(e) => setManualAdPostId(e.target.value)}
+                      placeholder="Ad Post ID (e.g. AP-2026-000001)"
+                      className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={manualAdvertiserId}
+                      onChange={(e) => setManualAdvertiserId(e.target.value)}
+                      placeholder="Advertiser ID (optional, ADV-...)"
+                      className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {adPosts.map((ad) => {
+                      const active = selectedAd?.displayId === ad.displayId;
+                      return (
+                        <button
+                          key={ad.displayId}
+                          type="button"
+                          onClick={() => setSelectedAd(ad)}
+                          className={`text-left rounded-xl border p-3.5 space-y-2 transition-all cursor-pointer ${
+                            active
+                              ? "border-[#0A5CD6] bg-blue-50/70 ring-2 ring-blue-100"
+                              : "border-slate-200 bg-slate-50/50 hover:border-slate-300"
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center gap-1">
+                            <CopyIdBadge id={ad.displayId} />
+                            <CopyIdBadge id={ad.advertiserId} />
+                          </div>
+                          <p className="text-xs font-extrabold text-[#071B4D] line-clamp-1">{ad.title}</p>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-mono font-bold text-[#0A5CD6]">{ad.trackingTag}</span>
+                            <span className="font-bold text-[#1FA32A]">
+                              Rs. {ad.rateRewardPerMillion.toLocaleString("en-PK")}/1M
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-              <div className="p-3.5 rounded-xl bg-[#071B4D] text-white text-xs flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="text-slate-300">Required tracking tag in caption:</span>{" "}
-                  <strong className="font-mono text-amber-300">{selectedAd.trackingTag}</strong>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-emerald-300 font-bold">
-                    Reward: Rs. {selectedAd.rateRewardPerMillion.toLocaleString("en-PK")} / 1M verified views
-                  </span>
-                  <Link href="/promotion-center" className="text-amber-300 hover:underline inline-flex items-center gap-1">
-                    Download creative <ExternalLink className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
+                  {selectedAd && (
+                    <div className="p-3.5 rounded-xl bg-[#071B4D] text-white text-xs flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-slate-300">Required tracking tag in caption:</span>{" "}
+                        <strong className="font-mono text-amber-300">{selectedAd.trackingTag}</strong>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-emerald-300 font-bold">
+                          Reward: Rs. {selectedAd.rateRewardPerMillion.toLocaleString("en-PK")} / 1M verified views
+                        </span>
+                        <Link href="/promotion-center" className="text-amber-300 hover:underline inline-flex items-center gap-1">
+                          Download creative <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
             {/* Step B: Multiple Links */}

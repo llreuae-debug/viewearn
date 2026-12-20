@@ -51,7 +51,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "calc.schedule": "Transparent View-Based Reward Schedule",
     "calc.verifiedOnly": "Paid strictly on eligible, verified, organic views",
     "campaigns.heading": "Active Promotional Campaigns",
-    "campaigns.sub": "Sample campaigns currently loaded in the platform (clearly labeled as Demo Data).",
+    "campaigns.sub": "Approved live campaigns currently accepting Publisher submissions.",
     "campaigns.viewAll": "View all campaigns",
     "campaigns.cta": "Download & Publish",
     "platforms.heading": "Supported Social Media Platforms",

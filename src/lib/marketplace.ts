@@ -3,7 +3,6 @@
 // - 30-day earning window calculations & unlock/payout dates
 // - Platform auto-detection, URL normalization & handle extraction
 // - Prepaid Ad Post pricing & transparent reward math
-// - Demo seed records (clearly labeled isDemo: true) for stateless preview mode
 
 import { getNextPayoutInfo } from "@/lib/payout-schedule";
 
@@ -233,7 +232,7 @@ export function detectPlatformFromUrl(rawUrl: string): {
   };
 }
 
-export interface DemoAdPost {
+export interface AdPostItem {
   displayId: string;
   advertiserId: string;
   brandName: string;
@@ -251,73 +250,9 @@ export interface DemoAdPost {
   publisherPostsCount: number;
   deadline: string;
   status: "LIVE" | "PENDING_APPROVAL" | "TARGET_REACHED" | "COMPLETED";
-  isDemo: boolean;
 }
 
-export const DEMO_AD_POSTS: DemoAdPost[] = [
-  {
-    displayId: "AP-2026-000123",
-    advertiserId: "ADV-100245",
-    brandName: "PakFresh Foods (Demo)",
-    title: "Winter Desi Ghee Launch Reel",
-    titleUr: "ونٹر دیسی گھی لانچ ریل",
-    trackingTag: "#AP2026000123",
-    platforms: ["TIKTOK", "INSTAGRAM", "YOUTUBE_SHORTS"],
-    targetViews: 1_000_000,
-    deliveredLiveViews: 682_400,
-    verifiedViews: 650_000,
-    rateChargePerMillion: 7500,
-    rateRewardPerMillion: 5000,
-    prepaidPkr: 7500,
-    usedPkr: 4875,
-    publisherPostsCount: 14,
-    deadline: "2027-01-31",
-    status: "LIVE",
-    isDemo: true,
-  },
-  {
-    displayId: "AP-2026-000124",
-    advertiserId: "ADV-100245",
-    brandName: "PakFresh Foods (Demo)",
-    title: "5-Minute Chai Recipe Promo",
-    titleUr: "5 منٹ چائے ریسپی پرومو",
-    trackingTag: "#AP2026000124",
-    platforms: ["TIKTOK", "FACEBOOK", "INSTAGRAM"],
-    targetViews: 500_000,
-    deliveredLiveViews: 194_200,
-    verifiedViews: 180_000,
-    rateChargePerMillion: 7500,
-    rateRewardPerMillion: 5000,
-    prepaidPkr: 3750,
-    usedPkr: 1350,
-    publisherPostsCount: 6,
-    deadline: "2027-02-15",
-    status: "LIVE",
-    isDemo: true,
-  },
-  {
-    displayId: "AP-2026-000129",
-    advertiserId: "ADV-100312",
-    brandName: "LahoreTech Gear (Demo)",
-    title: "Wireless Earbuds Unboxing Short",
-    titleUr: "وائرلیس ایئر بڈز ان باکسنگ شارٹ",
-    trackingTag: "#AP2026000129",
-    platforms: ["YOUTUBE_SHORTS", "YOUTUBE", "TIKTOK"],
-    targetViews: 2_000_000,
-    deliveredLiveViews: 1_120_800,
-    verifiedViews: 1_040_000,
-    rateChargePerMillion: 7500,
-    rateRewardPerMillion: 5000,
-    prepaidPkr: 15000,
-    usedPkr: 7800,
-    publisherPostsCount: 19,
-    deadline: "2027-02-28",
-    status: "LIVE",
-    isDemo: true,
-  },
-];
-
-export interface DemoPublisherPost {
+export interface PublisherPostItem {
   displayId: string;
   adPostId: string;
   advertiserId: string;
@@ -335,71 +270,4 @@ export interface DemoPublisherPost {
   rateRewardPerMillion: number;
   lastUpdatedLabel: string;
   sourceLabel: "Official API" | "Public page" | "Manual proof";
-  isDemo: boolean;
 }
-
-const nowMs = Date.now();
-const daysAgo = (d: number) => new Date(nowMs - d * 24 * 60 * 60 * 1000).toISOString();
-
-export const DEMO_PUBLISHER_POSTS: DemoPublisherPost[] = [
-  {
-    displayId: "PP-2026-004567",
-    adPostId: "AP-2026-000123",
-    advertiserId: "ADV-100245",
-    platform: "TIKTOK",
-    postUrl: "https://tiktok.com/@viewearndemo/video/745001234567890",
-    username: "@viewearndemo",
-    addedDate: daysAgo(12),
-    windowStart: daysAgo(11),
-    status: "IN_WINDOW",
-    liveViews: 184_200,
-    dailyDelta: 12_450,
-    verifiedViews: 176_000,
-    excludedViews: 8_200,
-    excludedReason: "Filtered duplicate / low-retention spike",
-    rateRewardPerMillion: 5000,
-    lastUpdatedLabel: "14 min ago",
-    sourceLabel: "Manual proof",
-    isDemo: true,
-  },
-  {
-    displayId: "PP-2026-004568",
-    adPostId: "AP-2026-000129",
-    advertiserId: "ADV-100312",
-    platform: "YOUTUBE_SHORTS",
-    postUrl: "https://youtube.com/shorts/VE99AbCdEf1",
-    username: "@TechPakistanDemo",
-    addedDate: daysAgo(24),
-    windowStart: daysAgo(23),
-    status: "IN_WINDOW",
-    liveViews: 320_600,
-    dailyDelta: 6_180,
-    verifiedViews: 312_000,
-    excludedViews: 8_600,
-    excludedReason: "Invalid non-eligible traffic",
-    rateRewardPerMillion: 5000,
-    lastUpdatedLabel: "9 min ago",
-    sourceLabel: "Official API",
-    isDemo: true,
-  },
-  {
-    displayId: "PP-2026-004512",
-    adPostId: "AP-2026-000124",
-    advertiserId: "ADV-100245",
-    platform: "INSTAGRAM",
-    postUrl: "https://instagram.com/reel/VE88ZyXwVu2",
-    username: "@lahorireelsdemo",
-    addedDate: daysAgo(33),
-    windowStart: daysAgo(32),
-    status: "UNLOCKED",
-    liveViews: 98_400,
-    dailyDelta: 0,
-    verifiedViews: 96_000,
-    excludedViews: 2_400,
-    excludedReason: "Bot pattern excluded at Day 30 audit",
-    rateRewardPerMillion: 5000,
-    lastUpdatedLabel: "Final snapshot",
-    sourceLabel: "Manual proof",
-    isDemo: true,
-  },
-];

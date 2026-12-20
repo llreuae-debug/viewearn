@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 import { CopyIdBadge } from "@/components/CopyIdBadge";
 import { CalcInfoButton } from "@/components/CalcInfoButton";
 import { useLanguage } from "@/components/LanguageProvider";
-import { DEMO_AD_POSTS, type DemoAdPost } from "@/lib/marketplace";
+import { type AdPostItem } from "@/lib/marketplace";
 import {
   Wallet,
   Eye,
@@ -33,7 +33,7 @@ export default function AdvertiserDashboardPage() {
   const { locale } = useLanguage();
   const isUr = locale === "ur";
   const [user, setUser] = useState<MeUser | null>(null);
-  const [adPosts] = useState<DemoAdPost[]>(DEMO_AD_POSTS);
+  const [adPosts, setAdPosts] = useState<AdPostItem[]>([]);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -41,6 +41,13 @@ export default function AdvertiserDashboardPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d?.user) setUser(d.user);
+      })
+      .catch(() => {});
+
+    fetch("/api/ads/lookup")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.adPosts)) setAdPosts(d.adPosts);
       })
       .catch(() => {});
   }, []);
@@ -69,7 +76,7 @@ export default function AdvertiserDashboardPage() {
       color: "text-[#0A5CD6] bg-blue-50 border-blue-200",
     },
     {
-      label: isUr ? "پیشگی محفوظ بجٹ (ڈیمو)" : "Prepaid & Reserved",
+      label: isUr ? "پیشگی محفوظ بجٹ" : "Prepaid & Reserved",
       value: `Rs. ${(totalPrepaid - totalUsed).toLocaleString("en-PK")}`,
       sub: `of Rs. ${totalPrepaid.toLocaleString("en-PK")} prepaid`,
       icon: ShieldCheck,
@@ -85,7 +92,7 @@ export default function AdvertiserDashboardPage() {
     {
       label: isUr ? "کل لائیو ویوز" : "Total Live Views Delivered",
       value: totalLiveViews.toLocaleString("en-PK"),
-      sub: isUr ? "جعلی ویوز شامل نہیں" : "Source: API & manual proof",
+      sub: isUr ? "جعلی ویوز شامل نہیں" : "Verified & platform-read",
       icon: Eye,
       color: "text-indigo-700 bg-indigo-50 border-indigo-200",
     },
@@ -113,13 +120,10 @@ export default function AdvertiserDashboardPage() {
         {/* Welcome Header */}
         <div className="rounded-3xl ve-hero text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 border border-amber-300/40 text-amber-200">
-                <Megaphone className="w-3.5 h-3.5" />
-                {isUr ? "ایڈورٹائزر پورٹل" : "Advertiser Portal"}
-              </span>
-              <CopyIdBadge id="ADV-100245" dark />
-            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 border border-amber-300/40 text-amber-200">
+              <Megaphone className="w-3.5 h-3.5" />
+              {isUr ? "ایڈورٹائزر پورٹل" : "Advertiser Portal"}
+            </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold">
               {user ? `Welcome, ${user.fullName}` : isUr ? "ایڈورٹائزر ڈیش بورڈ" : "Advertiser Dashboard"}
             </h1>
@@ -153,10 +157,10 @@ export default function AdvertiserDashboardPage() {
             <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="text-xs sm:text-sm text-amber-950">
               <p className="font-bold">
-                {isUr ? "مہم شروع کرنے سے پہلے اپنا اکاؤنٹ فعال کریں" : "Demo Preview Active · Complete Rs. 1,000 Activation to Go Live"}
+                {isUr ? "مہم شروع کرنے سے پہلے اپنا اکاؤنٹ فعال کریں" : "Complete Your Rs. 1,000 Lifetime Activation"}
               </p>
               <p className="text-amber-900/80 mt-0.5">
-                Sample Ad Posts below are clearly labeled <strong>Demo</strong> so you can explore the prepaid table, IDs, and view tracking.
+                Upload your Rs. 1,000 payment screenshot linked to your registered email ID to activate your Advertiser account and launch live Ad Posts.
               </p>
             </div>
           </div>
@@ -214,87 +218,99 @@ export default function AdvertiserDashboardPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 text-[#071B4D] border-b border-slate-200">
-                  <th className="py-3 px-4 text-start font-bold">Ad Post ID</th>
-                  <th className="py-3 px-4 text-start font-bold">Title &amp; Tag</th>
-                  <th className="py-3 px-4 text-end font-bold">Target Views</th>
-                  <th className="py-3 px-4 text-end font-bold">Live / Verified</th>
-                  <th className="py-3 px-4 text-center font-bold">% Target</th>
-                  <th className="py-3 px-4 text-end font-bold">Prepaid</th>
-                  <th className="py-3 px-4 text-end font-bold">Used / Rem.</th>
-                  <th className="py-3 px-4 text-center font-bold">Posts</th>
-                  <th className="py-3 px-4 text-center font-bold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((a) => {
-                  const pct = Math.min(100, Math.round((a.verifiedViews / a.targetViews) * 100));
-                  const rem = Math.max(0, a.prepaidPkr - a.usedPkr);
-                  return (
-                    <tr key={a.displayId} className="hover:bg-blue-50/40">
-                      <td className="py-3 px-4">
-                        <CopyIdBadge id={a.displayId} />
-                        {a.isDemo && (
-                          <span className="block text-[10px] font-bold text-amber-700 mt-1">DEMO</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-bold text-[#071B4D]">{a.title}</p>
-                        <span className="font-mono text-[11px] text-[#0A5CD6]">{a.trackingTag}</span>
-                      </td>
-                      <td className="py-3 px-4 text-end font-mono font-semibold">
-                        {a.targetViews.toLocaleString("en-PK")}
-                      </td>
-                      <td className="py-3 px-4 text-end font-mono">
-                        <span className="font-bold text-[#071B4D]">{a.deliveredLiveViews.toLocaleString("en-PK")}</span>
-                        <span className="block text-[11px] text-[#1FA32A]">
-                          {a.verifiedViews.toLocaleString("en-PK")} verified
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="w-24 mx-auto space-y-1">
-                          <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
-                            <div className="h-full bg-[#1FA32A]" style={{ width: `${pct}%` }} />
+          {filtered.length === 0 ? (
+            <div className="py-12 px-4 text-center space-y-3">
+              <p className="text-sm font-bold text-[#071B4D]">No Ad Posts yet</p>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
+                Create your first prepaid Ad Post to receive a unique <code className="font-mono">AP-YYYY-######</code> ID and reach verified Publishers across Pakistan.
+              </p>
+              <Link
+                href="/advertiser/ad-posts/new"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#071B4D] text-xs font-extrabold"
+              >
+                <PlusCircle className="w-4 h-4" /> Create your first ad post
+              </Link>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 text-[#071B4D] border-b border-slate-200">
+                    <th className="py-3 px-4 text-start font-bold">Ad Post ID</th>
+                    <th className="py-3 px-4 text-start font-bold">Title &amp; Tag</th>
+                    <th className="py-3 px-4 text-end font-bold">Target Views</th>
+                    <th className="py-3 px-4 text-end font-bold">Live / Verified</th>
+                    <th className="py-3 px-4 text-center font-bold">% Target</th>
+                    <th className="py-3 px-4 text-end font-bold">Prepaid</th>
+                    <th className="py-3 px-4 text-end font-bold">Used / Rem.</th>
+                    <th className="py-3 px-4 text-center font-bold">Posts</th>
+                    <th className="py-3 px-4 text-center font-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filtered.map((a) => {
+                    const pct = Math.min(100, Math.round((a.verifiedViews / a.targetViews) * 100));
+                    const rem = Math.max(0, a.prepaidPkr - a.usedPkr);
+                    return (
+                      <tr key={a.displayId} className="hover:bg-blue-50/40">
+                        <td className="py-3 px-4">
+                          <CopyIdBadge id={a.displayId} />
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-bold text-[#071B4D]">{a.title}</p>
+                          <span className="font-mono text-[11px] text-[#0A5CD6]">{a.trackingTag}</span>
+                        </td>
+                        <td className="py-3 px-4 text-end font-mono font-semibold">
+                          {a.targetViews.toLocaleString("en-PK")}
+                        </td>
+                        <td className="py-3 px-4 text-end font-mono">
+                          <span className="font-bold text-[#071B4D]">{a.deliveredLiveViews.toLocaleString("en-PK")}</span>
+                          <span className="block text-[11px] text-[#1FA32A]">
+                            {a.verifiedViews.toLocaleString("en-PK")} verified
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="w-24 mx-auto space-y-1">
+                            <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                              <div className="h-full bg-[#1FA32A]" style={{ width: `${pct}%` }} />
+                            </div>
+                            <p className="text-[10px] font-mono text-center font-bold text-slate-600">{pct}%</p>
                           </div>
-                          <p className="text-[10px] font-mono text-center font-bold text-slate-600">{pct}%</p>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-end font-mono font-bold text-[#071B4D]">
-                        Rs. {a.prepaidPkr.toLocaleString("en-PK")}
-                      </td>
-                      <td className="py-3 px-4 text-end font-mono">
-                        <div className="inline-flex items-center gap-1 font-bold text-[#0A5CD6]">
-                          <span>Rs. {a.usedPkr.toLocaleString("en-PK")}</span>
-                          <CalcInfoButton
-                            title={a.title}
-                            role="ADVERTISER"
-                            displayId={a.displayId}
-                            verifiedViews={a.verifiedViews}
-                            ratePerMillion={a.rateChargePerMillion}
-                            resultPkr={a.usedPkr}
-                            statusLabel="Prepaid & Reserved"
-                            note={`Remaining reserved budget: Rs. ${rem.toLocaleString("en-PK")}. Unused balance refunds automatically when all 30-day windows finish.`}
-                          />
-                        </div>
-                        <span className="block text-[10px] text-slate-500">
-                          Rem: Rs. {rem.toLocaleString("en-PK")}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-center font-mono font-bold">{a.publisherPostsCount}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          {a.status}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+                        <td className="py-3 px-4 text-end font-mono font-bold text-[#071B4D]">
+                          Rs. {a.prepaidPkr.toLocaleString("en-PK")}
+                        </td>
+                        <td className="py-3 px-4 text-end font-mono">
+                          <div className="inline-flex items-center gap-1 font-bold text-[#0A5CD6]">
+                            <span>Rs. {a.usedPkr.toLocaleString("en-PK")}</span>
+                            <CalcInfoButton
+                              title={a.title}
+                              role="ADVERTISER"
+                              displayId={a.displayId}
+                              verifiedViews={a.verifiedViews}
+                              ratePerMillion={a.rateChargePerMillion}
+                              resultPkr={a.usedPkr}
+                              statusLabel="Prepaid & Reserved"
+                              note={`Remaining reserved budget: Rs. ${rem.toLocaleString("en-PK")}. Unused balance refunds automatically when all 30-day windows finish.`}
+                            />
+                          </div>
+                          <span className="block text-[10px] text-slate-500">
+                            Rem: Rs. {rem.toLocaleString("en-PK")}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-center font-mono font-bold">{a.publisherPostsCount}</td>
+                        <td className="py-3 px-4 text-center">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {a.status}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
 
         {/* Transparent Pricing Panel */}

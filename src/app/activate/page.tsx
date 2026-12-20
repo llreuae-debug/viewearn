@@ -18,29 +18,13 @@ import {
   Lock,
 } from "lucide-react";
 
-const OFFICIAL_ACCOUNTS = [
-  {
-    key: "JAZZCASH",
-    label: "JazzCash",
-    title: "ViewEarn Official (JazzCash)",
-    number: "0300-0000000",
-    hint: "Replace with your live merchant/agent number in Admin Settings",
-  },
-  {
-    key: "EASYPAISA",
-    label: "Easypaisa",
-    title: "ViewEarn Official (Easypaisa)",
-    number: "0345-0000000",
-    hint: "Include your Email ID or Payment Reference in the remark",
-  },
-  {
-    key: "BANK_TRANSFER",
-    label: "Bank Transfer (PKR)",
-    title: "ViewEarn Official Bank Account",
-    number: "PK00MEZN0000000000000000",
-    hint: "Meezan Bank / Raast / IBFT — Amount: Rs. 1,000",
-  },
-];
+const OFFICIAL_ACCOUNTS: Array<{
+  key: string;
+  label: string;
+  title: string;
+  number: string;
+  hint: string;
+}> = [];
 
 function ActivateMembershipForm() {
   const searchParams = useSearchParams();
@@ -233,49 +217,62 @@ function ActivateMembershipForm() {
         ))}
       </div>
 
-      {/* Official Accounts Copy Cards */}
+      {/* Official Accounts (Admin-managed) */}
       <div className="space-y-2.5">
         <p className="text-xs font-extrabold text-[#071B4D] uppercase tracking-wide">
-          {isUr ? "آفیشل ادائیگی اکاؤنٹس" : "Official Payment Accounts (Send Rs. 1,000)"}
+          {isUr ? "آفیشل ادائیگی اکاؤنٹس" : "Official Payment Accounts (Rs. 1,000)"}
         </p>
-        <div className="grid grid-cols-1 gap-2.5">
-          {OFFICIAL_ACCOUNTS.map((acc) => (
-            <div
-              key={acc.key}
-              className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-colors ${
-                method === acc.key
-                  ? "bg-blue-50/70 border-[#0A5CD6]"
-                  : "bg-slate-50 border-slate-200"
-              }`}
-            >
-              <div className="text-xs space-y-0.5 min-w-0">
-                <p className="font-extrabold text-[#071B4D]">{acc.label}</p>
-                <p className="text-slate-600 font-mono font-semibold truncate">{acc.number}</p>
-                <p className="text-[11px] text-slate-500">{acc.hint}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setMethod(acc.key);
-                  copyAccount(acc.key, acc.number);
-                }}
-                className="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-[#0A5CD6] text-[11px] font-bold text-[#071B4D] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+        {OFFICIAL_ACCOUNTS.length === 0 ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 space-y-1">
+            <p className="font-bold">Payment receiving details are not configured yet.</p>
+            <p className="text-amber-900/80">
+              Please{" "}
+              <Link href="/support" className="text-[#0A5CD6] font-bold underline">
+                contact ViewEarn Support
+              </Link>{" "}
+              to receive official JazzCash, Easypaisa, or Bank Transfer details before sending funds.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-2.5">
+            {OFFICIAL_ACCOUNTS.map((acc) => (
+              <div
+                key={acc.key}
+                className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-colors ${
+                  method === acc.key
+                    ? "bg-blue-50/70 border-[#0A5CD6]"
+                    : "bg-slate-50 border-slate-200"
+                }`}
               >
-                {copiedKey === acc.key ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#1FA32A]" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    Copy
-                  </>
-                )}
-              </button>
-            </div>
-          ))}
-        </div>
+                <div className="text-xs space-y-0.5 min-w-0">
+                  <p className="font-extrabold text-[#071B4D]">{acc.label}</p>
+                  <p className="text-slate-600 font-mono font-semibold truncate">{acc.number}</p>
+                  <p className="text-[11px] text-slate-500">{acc.hint}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMethod(acc.key);
+                    copyAccount(acc.key, acc.number);
+                  }}
+                  className="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-[#0A5CD6] text-[11px] font-bold text-[#071B4D] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  {copiedKey === acc.key ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#1FA32A]" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Honest Disclaimer */}

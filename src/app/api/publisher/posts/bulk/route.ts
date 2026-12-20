@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
-  DEMO_AD_POSTS,
   detectPlatformFromUrl,
   formatYearSeqId,
   generateRandomSeq,
@@ -66,10 +65,7 @@ export async function POST(req: Request) {
       }
       seenUrls.add(check.normalizedUrl);
 
-      const adMatch = DEMO_AD_POSTS.find(
-        (a) => a.displayId.toUpperCase() === row.adPostId.toUpperCase()
-      );
-      const advId = row.advertiserId || adMatch?.advertiserId || "ADV-100245";
+      const advId = (row.advertiserId || "").trim().toUpperCase() || "PENDING-MATCH";
       const ppId = formatYearSeqId("PP", year, generateRandomSeq(6));
 
       created.push({

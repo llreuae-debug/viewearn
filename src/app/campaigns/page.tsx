@@ -74,7 +74,7 @@ export default async function CampaignsPage() {
                   <div className="relative aspect-[16/7] bg-slate-900 overflow-hidden">
                     <img src={c.thumbnailUrl} alt={c.title} className="w-full h-full object-cover" />
                     <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-bold bg-slate-950/80 text-white">
-                      {c.isDemo ? "Demo Campaign" : c.category}
+                      {c.category}
                     </span>
                     <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 font-mono">
                       {formatPkr(c.promoterRewardPerMillion)} / 1M Views
