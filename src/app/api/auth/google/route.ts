@@ -1,32 +1,56 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 
-export async function GET() {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://viewearn-beta.vercel.app";
+const OAUTH_COOKIE = "ve_oauth_pkce";
 
-  if (!clientId) {
+function base64Url(buf: Buffer): string {
+  return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+export async function GET(req: Request) {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const reqOrigin = new URL(req.url).origin;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || reqOrigin;
+  const redirectUri = `${appUrl.replace(/\/+$/, "")}/api/auth/google/callback`;
+
+  if (!clientId || !clientSecret) {
     return NextResponse.json({
       configured: false,
+      redirectUri,
       message:
-        "Google OAuth is not configured yet in this environment. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable one-click Google login.",
+        "Google OAuth credentials are not set on Vercel yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel Project Settings → Environment Variables, then redeploy.",
     });
   }
 
-  const state = crypto.randomBytes(16).toString("hex");
-  const redirectUri = `${appUrl}/api/auth/google/callback`;
+  const state = base64Url(crypto.randomBytes(24));
+  const codeVerifier = base64Url(crypto.randomBytes(32));
+  const codeChallenge = base64Url(crypto.createHash("sha256").update(codeVerifier).digest());
+
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
     scope: "openid email profile",
     state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
     access_type: "offline",
     prompt: "select_account",
   });
 
-  return NextResponse.json({
+  const res = NextResponse.json({
     configured: true,
     authUrl: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
   });
+
+  res.cookies.set(OAUTH_COOKIE, JSON.stringify({ state, codeVerifier, redirectUri }), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 600, // 10 minutes
+  });
+
+  return res;
 }

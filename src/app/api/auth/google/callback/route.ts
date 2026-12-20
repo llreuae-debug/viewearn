@@ -1,0 +1,188 @@
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import crypto from "crypto";
+import { prisma } from "@/lib/prisma";
+import { generateCode, hashPassword, setSessionCookie } from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit";
+import { PaymentMethod, PromoterType, UserRole, UserStatus } from "@prisma/client";
+
+const OAUTH_COOKIE = "ve_oauth_pkce";
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  const errorParam = url.searchParams.get("error");
+  const loginUrl = new URL("/login", url.origin);
+
+  if (errorParam) {
+    loginUrl.searchParams.set("error", "google_cancelled");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    loginUrl.searchParams.set("error", "google_not_configured");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  const cookieStore = await cookies();
+  const raw = cookieStore.get(OAUTH_COOKIE)?.value;
+  cookieStore.set(OAUTH_COOKIE, "", { path: "/", maxAge: 0 });
+
+  if (!raw || !code || !state) {
+    loginUrl.searchParams.set("error", "google_invalid_state");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  let stored: { state: string; codeVerifier: string; redirectUri: string };
+  try {
+    stored = JSON.parse(raw);
+  } catch {
+    loginUrl.searchParams.set("error", "google_invalid_state");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (stored.state !== state) {
+    loginUrl.searchParams.set("error", "google_state_mismatch");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  try {
+    // 1. Exchange authorization code + PKCE verifier for tokens
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: stored.redirectUri,
+        grant_type: "authorization_code",
+        code_verifier: stored.codeVerifier,
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      loginUrl.searchParams.set("error", "google_token_exchange_failed");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    const tokenData = await tokenRes.json();
+    const accessToken = String(tokenData.access_token || "");
+    if (!accessToken) {
+      loginUrl.searchParams.set("error", "google_missing_token");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // 2. Fetch verified Google profile (openid email profile)
+    const profileRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!profileRes.ok) {
+      loginUrl.searchParams.set("error", "google_profile_failed");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    const profile = (await profileRes.json()) as {
+      sub: string;
+      email: string;
+      email_verified?: boolean;
+      name?: string;
+    };
+
+    if (!profile.email || !profile.email_verified) {
+      loginUrl.searchParams.set("error", "google_email_unverified");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    const email = profile.email.toLowerCase().trim();
+    const fullName = (profile.name || email.split("@")[0]).slice(0, 100);
+
+    // 3. Find existing user or create promoter account (never auto-promote to Admin)
+    let user = await prisma.user.findUnique({ where: { email } });
+    let isNewUser = false;
+
+    if (!user) {
+      isNewUser = true;
+      const randomPass = crypto.randomBytes(24).toString("base64url");
+      const passwordHash = await hashPassword(randomPass);
+      user = await prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({
+          data: {
+            promoterId: generateCode("VE-", 6),
+            referralCode: generateCode("PROMO", 5),
+            role: UserRole.PROMOTER,
+            status: UserStatus.ACTIVE,
+            fullName,
+            email,
+            passwordHash,
+            mobileNumber: "",
+            whatsappNumber: "",
+            city: "",
+            country: "Pakistan",
+            promoterType: PromoterType.SOCIAL_MEDIA_PROMOTER,
+            preferredPaymentMethod: PaymentMethod.JAZZCASH,
+            emailVerified: true,
+            wallet: { create: {} },
+          },
+        });
+        await tx.authIdentity.create({
+          data: {
+            userId: created.id,
+            provider: "google",
+            providerUserId: profile.sub,
+            email,
+          },
+        });
+        return created;
+      });
+    } else {
+      // Link identity if not already linked
+      const existingIdentity = await prisma.authIdentity.findUnique({
+        where: { provider_providerUserId: { provider: "google", providerUserId: profile.sub } },
+      });
+      if (!existingIdentity) {
+        await prisma.authIdentity.create({
+          data: {
+            userId: user.id,
+            provider: "google",
+            providerUserId: profile.sub,
+            email,
+          },
+        });
+      }
+    }
+
+    if (user.status === UserStatus.SUSPENDED) {
+      loginUrl.searchParams.set("error", "account_suspended");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    await setSessionCookie({
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+      promoterId: user.promoterId,
+    });
+
+    await recordAuditLog({
+      actorId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: isNewUser ? "GOOGLE_REGISTER" : "GOOGLE_LOGIN",
+      entityType: "User",
+      entityId: user.id,
+      details: { provider: "google" },
+    });
+
+    // New Google users go to /activate (Rs. 1,000 lifetime membership); returning users go to /dashboard
+    const dest = new URL(isNewUser ? "/activate" : user.role === "ADMIN" ? "/admin" : "/dashboard", url.origin);
+    return NextResponse.redirect(dest);
+  } catch (err) {
+    console.error("Google OAuth callback error:", err);
+    loginUrl.searchParams.set("error", "google_callback_error");
+    return NextResponse.redirect(loginUrl);
+  }
+}

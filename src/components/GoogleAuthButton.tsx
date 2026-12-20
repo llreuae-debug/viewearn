@@ -16,8 +16,9 @@ export function GoogleAuthButton({ label = "Continue with Google" }: { label?: s
         window.location.href = data.authUrl;
       } else {
         setMsg(
-          data.message ||
-            "Google OAuth is ready to connect. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel Environment Variables to enable one-click Google sign-in."
+          `To enable Google Login: add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in Vercel → Settings → Environment Variables, with Authorized Redirect URI: ${
+            data.redirectUri || `${window.location.origin}/api/auth/google/callback`
+          }`
         );
       }
     } catch {
