@@ -30,6 +30,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
+import { ViewEarnLogo } from "@/components/ViewEarnLogo";
 
 type Tab = "overview" | "submissions" | "campaigns" | "members" | "withdrawals" | "settings" | "audit";
 
@@ -290,13 +291,11 @@ export default function AdminDashboardPage() {
       {/* Admin Topbar */}
       <header className="sticky top-0 z-40 bg-[#081020] text-white border-b border-white/10 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5" />
+          <ViewEarnLogo variant="horizontal" dark />
+          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Admin Panel
           </span>
-          <div>
-            <span className="font-extrabold text-base block leading-none">ViewEarn Admin Control Panel</span>
-            <span className="text-[11px] text-slate-400">{adminEmail}</span>
-          </div>
         </div>
         <div className="flex items-center gap-2.5">
           <Link

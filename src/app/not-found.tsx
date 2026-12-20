@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { SearchX } from "lucide-react";
+import { ViewEarnLogo } from "@/components/ViewEarnLogo";
 
 export default function NotFound() {
   return (
@@ -9,8 +9,8 @@ export default function NotFound() {
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4 py-20">
         <div className="max-w-lg text-center space-y-5 bg-white border border-slate-200 rounded-2xl p-10 shadow-xs">
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-            <SearchX className="w-7 h-7" />
+          <div className="flex justify-center">
+            <ViewEarnLogo variant="full" className="max-w-[200px]" />
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900">Page Not Found (404)</h1>
           <p className="text-sm text-slate-600">
