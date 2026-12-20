@@ -13,11 +13,14 @@ function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "";
+  const urlError = searchParams.get("error") || "";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    urlError ? `Google sign-in returned: ${urlError.replace(/_/g, " ")}. Please try again.` : ""
+  );
 
   async function doLogin(loginEmail: string, loginPassword: string) {
     setError("");
