@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAuth, generateCode } from "@/lib/auth";
-import { normalizePostUrl, runFraudHeuristics, calculateRewardPkr } from "@/lib/calculations";
+import { normalizePostUrl, runFraudHeuristics, calculateRewardPkr, isSafeExternalUrl } from "@/lib/calculations";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { recordAuditLog } from "@/lib/audit";
 import { CampaignStatus, SocialPlatform, SubmissionStatus, VerificationMethod, VerificationStatus } from "@prisma/client";
@@ -94,6 +94,12 @@ export async function POST(req: Request) {
     }
 
     const d = parsed.data;
+    if (!isSafeExternalUrl(d.postUrl)) {
+      return NextResponse.json(
+        { error: "Post URL must be a valid public HTTP/HTTPS social media link." },
+        { status: 400 }
+      );
+    }
     const campaign = await prisma.campaign.findUnique({ where: { id: d.campaignId } });
     if (!campaign) {
       return NextResponse.json({ error: "Selected campaign does not exist." }, { status: 404 });

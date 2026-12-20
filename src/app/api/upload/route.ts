@@ -38,6 +38,23 @@ export async function POST(req: Request) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Magic-byte verification (never trust file extension alone)
+    const isPng = buffer.length >= 4 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+    const isJpg = buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const isWebp = buffer.length >= 12 && buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WEBP";
+    const isMp4 = buffer.length >= 12 && buffer.subarray(4, 8).toString("ascii") === "ftyp";
+    const isWebm = buffer.length >= 4 && buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3;
+    const isSvg = ext === ".svg" && buffer.subarray(0, 256).toString("utf8").toLowerCase().includes("<svg");
+
+    if (!isPng && !isJpg && !isWebp && !isMp4 && !isWebm && !isSvg) {
+      return NextResponse.json(
+        { error: "File content failed magic-byte signature verification." },
+        { status: 400 }
+      );
+    }
+
+    const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
     const uploadDir = path.join(process.cwd(), "public", "uploads");
     await mkdir(uploadDir, { recursive: true });
 
@@ -47,6 +64,7 @@ export async function POST(req: Request) {
     const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
     return NextResponse.json({
       url: `/uploads/${safeName}`,
+      sha256,
       fileSize: file.size < 1024 * 1024 ? `${Math.round(file.size / 1024)} KB` : `${sizeMb} MB`,
     });
   } catch (err) {

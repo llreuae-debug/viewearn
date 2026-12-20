@@ -26,6 +26,7 @@ export default function WithdrawalsPage() {
   const [method, setMethod] = useState("JAZZCASH");
   const [accountHolderName, setAccountHolderName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
+  const [confirmAccountNumber, setConfirmAccountNumber] = useState("");
   const [bankName, setBankName] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -55,6 +56,10 @@ export default function WithdrawalsPage() {
     e.preventDefault();
     setError("");
     setSuccess("");
+    if (accountNumber.trim() !== confirmAccountNumber.trim()) {
+      setError("Account / wallet numbers do not match. Please confirm your account number.");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/withdrawals", {
@@ -160,6 +165,20 @@ export default function WithdrawalsPage() {
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
                   placeholder={method === "BANK_TRANSFER" ? "PK36MEZN..." : "03XX-XXXXXXX"}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Confirm {method === "BANK_TRANSFER" ? "Account Number / IBAN *" : "Mobile Wallet Number *"}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={confirmAccountNumber}
+                  onChange={(e) => setConfirmAccountNumber(e.target.value)}
+                  placeholder="Re-enter account or wallet number"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
                 />
               </div>

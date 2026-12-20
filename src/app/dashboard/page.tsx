@@ -127,6 +127,36 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          {/* Guided Onboarding Checklist */}
+          <div className="rounded-2xl bg-white border border-slate-200 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="text-sm font-extrabold text-slate-900">Guided Promoter Checklist</h3>
+              <span className="text-xs text-slate-500">Complete these steps to start withdrawing PKR rewards</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+              {[
+                { label: "1. Verify Email OTP", done: data.user.emailVerified, href: "/profile" },
+                { label: "2. Verify Social Link", done: data.user.socialVerified, href: "/profile" },
+                { label: "3. Download Campaign Ad", done: data.stats.totalSubmissions > 0, href: "/promotion-center" },
+                { label: "4. Submit Post URL", done: data.stats.totalSubmissions > 0, href: "/submit-post" },
+                { label: "5. Withdraw Earnings", done: data.stats.totalWithdrawalsPkr > 0, href: "/withdrawals" },
+              ].map((step) => (
+                <Link
+                  key={step.label}
+                  href={step.href}
+                  className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
+                    step.done
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-300"
+                  }`}
+                >
+                  <CheckCircle2 className={`w-4 h-4 shrink-0 ${step.done ? "text-emerald-600" : "text-slate-300"}`} />
+                  <span className="truncate">{step.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
           {/* 10 Live KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
             {[

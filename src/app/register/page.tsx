@@ -5,21 +5,35 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
+
+function getPasswordStrength(pw: string): { score: number; label: string; color: string } {
+  let score = 0;
+  if (pw.length >= 8) score += 1;
+  if (/[A-Z]/.test(pw)) score += 1;
+  if (/[0-9]/.test(pw)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+  if (score <= 1) return { score, label: "Weak", color: "bg-red-500" };
+  if (score === 2) return { score, label: "Fair", color: "bg-amber-500" };
+  if (score === 3) return { score, label: "Good", color: "bg-blue-500" };
+  return { score, label: "Strong", color: "bg-emerald-500" };
+}
 
 function RegisterFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialRef = searchParams.get("ref") || "";
 
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [consent, setConsent] = useState(true);
   const [form, setForm] = useState({
     fullName: "",
     email: "",
+    password: "",
     mobileNumber: "",
     whatsappNumber: "",
     city: "",
     country: "Pakistan",
-    password: "",
     promoterType: "SOCIAL_MEDIA_PROMOTER",
     preferredPaymentMethod: "JAZZCASH",
     paymentAccountTitle: "",
@@ -38,8 +52,29 @@ function RegisterFormInner() {
   const [otpInput, setOtpInput] = useState("");
   const [otpMsg, setOtpMsg] = useState("");
 
+  const strength = getPasswordStrength(form.password);
+
+  function goNext() {
+    setError("");
+    if (step === 1) {
+      if (form.fullName.trim().length < 2) return setError("Please enter your full name.");
+      if (!form.email.includes("@")) return setError("Please enter a valid email address.");
+      if (form.password.length < 8) return setError("Password must be at least 8 characters.");
+      setStep(2);
+    } else if (step === 2) {
+      if (form.mobileNumber.trim().length < 7) return setError("Please enter a valid mobile number.");
+      if (form.whatsappNumber.trim().length < 7) return setError("Please enter a valid WhatsApp number.");
+      if (form.city.trim().length < 2) return setError("Please enter your city.");
+      setStep(3);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!consent) {
+      setError("Please accept the Terms & Conditions and Privacy Policy to continue.");
+      return;
+    }
     setError("");
     setSubmitting(true);
     try {
@@ -110,7 +145,7 @@ function RegisterFormInner() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
+    <div className="max-w-2xl mx-auto px-4 py-12">
       <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 sm:p-10">
         {otpStep ? (
           <div className="space-y-6">
@@ -127,10 +162,10 @@ function RegisterFormInner() {
             </div>
 
             <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900">
-              <p className="font-semibold">Local/Demo OTP Delivery</p>
+              <p className="font-semibold">Demo/Local OTP Code</p>
               <p className="mt-1">
                 Your 6-digit verification code for <strong>{otpStep.email}</strong> is:{" "}
-                <span className="font-[family-name:var(--font-mono)] font-bold text-lg px-2 py-0.5 bg-white rounded border border-blue-200">
+                <span className="font-mono font-bold text-lg px-2 py-0.5 bg-white rounded border border-blue-200">
                   {otpStep.demoOtpHint}
                 </span>
               </p>
@@ -141,9 +176,7 @@ function RegisterFormInner() {
 
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                  Enter 6-Digit OTP Code
-                </label>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Enter 6-Digit OTP Code</label>
                 <input
                   type="text"
                   required
@@ -151,7 +184,7 @@ function RegisterFormInner() {
                   value={otpInput}
                   onChange={(e) => setOtpInput(e.target.value)}
                   placeholder="123456"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 font-[family-name:var(--font-mono)] text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div className="flex flex-wrap gap-3">
@@ -174,144 +207,164 @@ function RegisterFormInner() {
           </div>
         ) : (
           <>
-            <div className="mb-8">
+            <div className="mb-6">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Free Registration &middot; Rs. 5,000 / 1M Verified Views
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
-                Join ViewEarn as a Promoter
+                Join ViewEarn in 3 Short Steps
               </h1>
-              <p className="text-sm text-slate-600 mt-1.5">
-                Register your promoter profile, link your social media channels, and start earning on verified views.
-              </p>
+            </div>
+
+            {/* 3-Step Progress Bar */}
+            <div className="mb-7">
+              <div className="grid grid-cols-3 gap-2 text-xs font-bold mb-2">
+                <span className={step >= 1 ? "text-blue-600" : "text-slate-400"}>1. Account</span>
+                <span className={step >= 2 ? "text-blue-600 text-center" : "text-slate-400 text-center"}>
+                  2. Contact &amp; Location
+                </span>
+                <span className={step >= 3 ? "text-blue-600 text-end" : "text-slate-400 text-end"}>
+                  3. Social &amp; Payment
+                </span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full bg-blue-600 transition-all duration-300"
+                  style={{ width: `${(step / 3) * 100}%` }}
+                />
+              </div>
             </div>
 
             {error && (
-              <div className="mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+              <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.fullName}
-                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                    placeholder="e.g. Usman Tariq"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="you@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number *</label>
-                  <input
-                    type="tel"
-                    required
-                    value={form.mobileNumber}
-                    onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
-                    placeholder="+92 300 1234567"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">WhatsApp Number *</label>
-                  <input
-                    type="tel"
-                    required
-                    value={form.whatsappNumber}
-                    onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
-                    placeholder="+92 300 1234567"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">City *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    placeholder="Lahore, Karachi, Islamabad..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Country *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.country}
-                    onChange={(e) => setForm({ ...form, country: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Password (min 8 chars) *</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    placeholder="Create a strong password"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Partner Role *</label>
-                  <select
-                    value={form.promoterType}
-                    onChange={(e) => setForm({ ...form, promoterType: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="SOCIAL_MEDIA_PROMOTER">Social Media Promoter</option>
-                    <option value="AFFILIATE_MARKETER">Affiliate Marketer</option>
-                    <option value="DIGITAL_MARKETING_PARTNER">Digital Marketing Partner</option>
-                    <option value="CONTENT_DISTRIBUTION_PARTNER">Content Distribution Partner</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Payment Method */}
-              <div className="pt-4 border-t border-slate-200 space-y-4">
-                <h2 className="text-sm font-bold text-slate-900">Preferred PKR Payout Method</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {step === 1 && (
+                <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Payment Method *</label>
-                    <select
-                      value={form.preferredPaymentMethod}
-                      onChange={(e) => setForm({ ...form, preferredPaymentMethod: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="JAZZCASH">JazzCash</option>
-                      <option value="EASYPAISA">Easypaisa</option>
-                      <option value="BANK_TRANSFER">Bank Transfer</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Account / Wallet Number</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
                     <input
                       type="text"
-                      value={form.paymentAccountNumber}
-                      onChange={(e) => setForm({ ...form, paymentAccountNumber: e.target.value })}
-                      placeholder="03XX-XXXXXXX or IBAN"
+                      required
+                      value={form.fullName}
+                      onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                      placeholder="e.g. Usman Tariq"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder="you@example.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Password (min 8 chars) *</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      placeholder="Use uppercase, numbers & symbols"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    {form.password.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        <div className="flex gap-1 h-1.5">
+                          {[1, 2, 3, 4].map((i) => (
+                            <div
+                              key={i}
+                              className={`flex-1 rounded-full ${i <= strength.score ? strength.color : "bg-slate-200"}`}
+                            />
+                          ))}
+                        </div>
+                        <p className="text-[11px] text-slate-500">
+                          Password strength: <strong className="text-slate-800">{strength.label}</strong>
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Partner Type *</label>
+                    <select
+                      value={form.promoterType}
+                      onChange={(e) => setForm({ ...form, promoterType: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+                    >
+                      <option value="SOCIAL_MEDIA_PROMOTER">Social Media Promoter</option>
+                      <option value="AFFILIATE_MARKETER">Affiliate Marketer</option>
+                      <option value="DIGITAL_MARKETING_PARTNER">Digital Marketing Partner</option>
+                      <option value="CONTENT_DISTRIBUTION_PARTNER">Content Distribution Partner</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
+                  >
+                    Continue to Contact &amp; Location
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number *</label>
+                      <input
+                        type="tel"
+                        required
+                        value={form.mobileNumber}
+                        onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
+                        placeholder="+92 300 1234567"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">WhatsApp Number *</label>
+                      <input
+                        type="tel"
+                        required
+                        value={form.whatsappNumber}
+                        onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
+                        placeholder="+92 300 1234567"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">City *</label>
+                      <input
+                        type="text"
+                        required
+                        value={form.city}
+                        onChange={(e) => setForm({ ...form, city: e.target.value })}
+                        placeholder="Lahore, Karachi, Islamabad..."
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">Country *</label>
+                      <input
+                        type="text"
+                        required
+                        value={form.country}
+                        onChange={(e) => setForm({ ...form, country: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">Referral Code (Optional)</label>
@@ -320,60 +373,124 @@ function RegisterFormInner() {
                       value={form.referralCode}
                       onChange={(e) => setForm({ ...form, referralCode: e.target.value.toUpperCase() })}
                       placeholder="e.g. PROMOTER123"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-[family-name:var(--font-mono)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
                     />
                   </div>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4" /> Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
+                    >
+                      Continue to Social &amp; Payment
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Social Media Links */}
-              <div className="pt-4 border-t border-slate-200 space-y-4">
-                <h2 className="text-sm font-bold text-slate-900">Social Media Account Links</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input
-                    type="url"
-                    value={form.tiktok}
-                    onChange={(e) => setForm({ ...form, tiktok: e.target.value })}
-                    placeholder="TikTok Profile URL (https://tiktok.com/@...)"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <input
-                    type="url"
-                    value={form.instagram}
-                    onChange={(e) => setForm({ ...form, instagram: e.target.value })}
-                    placeholder="Instagram Profile URL"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <input
-                    type="url"
-                    value={form.facebook}
-                    onChange={(e) => setForm({ ...form, facebook: e.target.value })}
-                    placeholder="Facebook Page / Profile URL"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <input
-                    type="url"
-                    value={form.youtube}
-                    onChange={(e) => setForm({ ...form, youtube: e.target.value })}
-                    placeholder="YouTube Channel URL"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
+              {step === 3 && (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Payout Method *</label>
+                      <select
+                        value={form.preferredPaymentMethod}
+                        onChange={(e) => setForm({ ...form, preferredPaymentMethod: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+                      >
+                        <option value="JAZZCASH">JazzCash</option>
+                        <option value="EASYPAISA">Easypaisa</option>
+                        <option value="BANK_TRANSFER">Bank Transfer</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">Account / Wallet Number</label>
+                      <input
+                        type="text"
+                        value={form.paymentAccountNumber}
+                        onChange={(e) => setForm({ ...form, paymentAccountNumber: e.target.value })}
+                        placeholder="03XX-XXXXXXX or IBAN"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold text-slate-800">Social Media Account Links (at least one recommended)</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="url"
+                        value={form.tiktok}
+                        onChange={(e) => setForm({ ...form, tiktok: e.target.value })}
+                        placeholder="TikTok URL (https://tiktok.com/@...)"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                      <input
+                        type="url"
+                        value={form.instagram}
+                        onChange={(e) => setForm({ ...form, instagram: e.target.value })}
+                        placeholder="Instagram URL"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                      <input
+                        type="url"
+                        value={form.facebook}
+                        onChange={(e) => setForm({ ...form, facebook: e.target.value })}
+                        placeholder="Facebook URL"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                      <input
+                        type="url"
+                        value={form.youtube}
+                        onChange={(e) => setForm({ ...form, youtube: e.target.value })}
+                        placeholder="YouTube URL"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                      className="mt-0.5 rounded border-slate-300 accent-blue-600"
+                    />
+                    <span>
+                      I agree to the{" "}
+                      <Link href="/terms" className="text-blue-600 underline">Terms &amp; Conditions</Link> and{" "}
+                      <Link href="/privacy" className="text-blue-600 underline">Privacy Policy</Link>, and understand that rewards are paid strictly on eligible verified views.
+                    </span>
+                  </label>
+
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4" /> Back
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm disabled:opacity-50 cursor-pointer"
+                    >
+                      {submitting ? "Creating Promoter Account..." : "Complete Registration"}
+                    </button>
+                  </div>
                 </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                {submitting ? "Creating Promoter Account..." : "Create Promoter Account"}
-              </button>
+              )}
 
               <p className="text-center text-xs text-slate-500">
-                By registering, you agree to our{" "}
-                <Link href="/terms" className="text-blue-600 hover:underline">Terms &amp; Conditions</Link>{" "}
-                and{" "}
-                <Link href="/privacy" className="text-blue-600 hover:underline">Privacy Policy</Link>.
                 Already registered?{" "}
                 <Link href="/login" className="text-blue-600 font-semibold hover:underline">Member Login</Link>
               </p>
@@ -390,7 +507,7 @@ export default function RegisterPage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar />
       <main className="flex-1">
-        <Suspense fallback={<div className="p-12 text-center text-sm text-slate-500">Loading registration form...</div>}>
+        <Suspense fallback={<div className="p-12 text-center text-sm text-slate-500">Loading registration...</div>}>
           <RegisterFormInner />
         </Suspense>
       </main>

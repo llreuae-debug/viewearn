@@ -4,28 +4,59 @@ export const STANDARD_CAMPAIGN_CHARGE_PER_MILLION = 7500;
 export const STANDARD_PROMOTER_REWARD_PER_MILLION = 5000;
 export const STANDARD_PLATFORM_MARGIN_PER_MILLION = 2500;
 
+// Integer paisa-safe arithmetic (1 PKR = 100 paisa) to prevent floating-point drift
+function computePkrFromViews(verifiedViews: number, ratePerMillionPkr: number): number {
+  if (!Number.isFinite(verifiedViews) || verifiedViews <= 0) return 0;
+  if (!Number.isFinite(ratePerMillionPkr) || ratePerMillionPkr <= 0) return 0;
+  const ratePaisa = Math.round(ratePerMillionPkr * 100);
+  const totalPaisa = Math.round((verifiedViews * ratePaisa) / 1_000_000);
+  return totalPaisa / 100;
+}
+
 export function calculateRewardPkr(
   verifiedViews: number,
   promoterRewardPerMillion = STANDARD_PROMOTER_REWARD_PER_MILLION
 ): number {
-  if (!Number.isFinite(verifiedViews) || verifiedViews <= 0) return 0;
-  return Math.round((verifiedViews / 1_000_000) * promoterRewardPerMillion * 100) / 100;
+  return computePkrFromViews(verifiedViews, promoterRewardPerMillion);
 }
 
 export function calculateCampaignChargePkr(
   verifiedViews: number,
   campaignChargePerMillion = STANDARD_CAMPAIGN_CHARGE_PER_MILLION
 ): number {
-  if (!Number.isFinite(verifiedViews) || verifiedViews <= 0) return 0;
-  return Math.round((verifiedViews / 1_000_000) * campaignChargePerMillion * 100) / 100;
+  return computePkrFromViews(verifiedViews, campaignChargePerMillion);
 }
 
 export function calculatePlatformMarginPkr(
   verifiedViews: number,
   platformMarginPerMillion = STANDARD_PLATFORM_MARGIN_PER_MILLION
 ): number {
-  if (!Number.isFinite(verifiedViews) || verifiedViews <= 0) return 0;
-  return Math.round((verifiedViews / 1_000_000) * platformMarginPerMillion * 100) / 100;
+  return computePkrFromViews(verifiedViews, platformMarginPerMillion);
+}
+
+export function isSafeExternalUrl(rawUrl: string): boolean {
+  try {
+    const u = new URL(rawUrl.trim());
+    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    const host = u.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "0.0.0.0" ||
+      host === "::1" ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      /^127\./.test(host) ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function formatPkr(amount: number): string {
