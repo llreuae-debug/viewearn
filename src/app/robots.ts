@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://viewearn-beta.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://viewearn.store";
 
 const DISALLOWED = [
   "/api/",
@@ -13,6 +13,8 @@ const DISALLOWED = [
   "/profile",
   "/referrals",
   "/promotion-center",
+  "/advertiser",
+  "/advertiser/",
   "/admin",
   "/admin/",
   "/login",

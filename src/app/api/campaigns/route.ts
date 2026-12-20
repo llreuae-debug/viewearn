@@ -29,6 +29,9 @@ const createCampaignSchema = z.object({
 });
 
 export async function GET(req: Request) {
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ campaigns: [] });
+  }
   try {
     const { searchParams } = new URL(req.url);
     const includeAll = searchParams.get("all") === "true";
@@ -58,7 +61,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ campaigns: enriched });
   } catch (err) {
     console.error("GET campaigns error:", err);
-    return NextResponse.json({ error: "Failed to load campaigns." }, { status: 500 });
+    return NextResponse.json({ campaigns: [] });
   }
 }
 

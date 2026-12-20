@@ -42,7 +42,7 @@ export default function ReferralsPage() {
       });
   }, []);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://viewearn.pk";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://viewearn.store";
   const refUrl = data ? `${origin}/register?ref=${data.referralCode}` : "";
 
   function copyLink() {

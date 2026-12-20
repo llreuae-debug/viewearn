@@ -7,7 +7,7 @@ export function JsonLd({ data }: { data: Record<string, unknown> | Record<string
   );
 }
 
-export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://viewearn-beta.vercel.app";
+export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://viewearn.store";
 
 export function organizationSchema() {
   return {

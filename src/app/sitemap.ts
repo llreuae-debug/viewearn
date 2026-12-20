@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://viewearn-beta.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://viewearn.store";
 
 const PUBLIC_ROUTES: {
   path: string;
@@ -11,6 +11,10 @@ const PUBLIC_ROUTES: {
   { path: "/how-it-works", priority: 0.9, changeFrequency: "weekly" },
   { path: "/calculator", priority: 0.9, changeFrequency: "weekly" },
   { path: "/campaigns", priority: 0.85, changeFrequency: "daily" },
+  { path: "/coaching", priority: 0.85, changeFrequency: "weekly" },
+  { path: "/levels", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/transparency", priority: 0.85, changeFrequency: "monthly" },
+  { path: "/join", priority: 0.85, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.85, changeFrequency: "weekly" },
   { path: "/verification-policy", priority: 0.8, changeFrequency: "monthly" },
   { path: "/for-brands", priority: 0.8, changeFrequency: "monthly" },
@@ -18,6 +22,7 @@ const PUBLIC_ROUTES: {
   { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
   { path: "/support", priority: 0.65, changeFrequency: "monthly" },
   { path: "/register", priority: 0.75, changeFrequency: "monthly" },
+  { path: "/register/advertiser", priority: 0.75, changeFrequency: "monthly" },
   { path: "/terms", priority: 0.4, changeFrequency: "yearly" },
   { path: "/privacy", priority: 0.4, changeFrequency: "yearly" },
 ];
