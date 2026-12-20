@@ -12,9 +12,9 @@ export async function GET(req: Request) {
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const reqOrigin = new URL(req.url).origin;
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || reqOrigin).replace(/\/+$/, "");
-  // Uses exact root origin (matches Google Cloud redirect_uris: ["https://viewearn.store"]).
-  // src/middleware.ts rewrites /?code=...&state=... to /api/auth/google/callback automatically.
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI || appUrl;
+  // Matches Google Cloud redirect_uris: ["https://viewearn.store/login"].
+  // src/middleware.ts rewrites /login?code=...&state=... to /api/auth/google/callback automatically.
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${appUrl}/login`;
 
   if (!clientId || !clientSecret) {
     return NextResponse.json({
