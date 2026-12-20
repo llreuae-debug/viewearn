@@ -9,6 +9,8 @@ datasource db {
 
 enum UserRole {
   PROMOTER
+  PUBLISHER
+  ADVERTISER
   ADMIN
 }
 
@@ -409,20 +411,23 @@ model AuditLog {
 }
 
 model MembershipPayment {
-  id           String                  @id @default(cuid())
-  userId       String
-  amountPkr    Float                   @default(1000)
-  method       PaymentMethod
-  gateway      String                  @default("MANUAL")
-  gatewayTxnId String                  @unique
-  payerName    String
-  payerAccount String
-  proofUrl     String?
-  status       MembershipPaymentStatus @default(PENDING)
-  receiptNo    String?                 @unique
-  verifiedById String?
-  verifiedAt   DateTime?
-  createdAt    DateTime                @default(now())
+  id                      String                  @id @default(cuid())
+  userId                  String
+  role                    String                  @default("PUBLISHER")
+  registeredEmailSnapshot String?
+  paymentReference        String?                 @unique
+  amountPkr               Float                   @default(1000)
+  method                  PaymentMethod
+  gateway                 String                  @default("MANUAL")
+  gatewayTxnId            String                  @unique
+  payerName               String
+  payerAccount            String
+  proofUrl                String?
+  status                  MembershipPaymentStatus @default(PENDING)
+  receiptNo               String?                 @unique
+  verifiedById            String?
+  verifiedAt              DateTime?
+  createdAt               DateTime                @default(now())
 
   @@index([userId, status])
 }

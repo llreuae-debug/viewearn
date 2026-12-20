@@ -159,16 +159,17 @@ export function HomeClient({
                   <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
                 </Link>
                 <Link
+                  href="/register/advertiser"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm sm:text-base font-extrabold bg-amber-400 hover:bg-amber-300 text-[#071B4D] transition-colors min-h-[48px] shadow-md"
+                >
+                  <span>{t("hero.ctaAdvertiser")}</span>
+                  <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
+                </Link>
+                <Link
                   href="/login"
                   className="inline-flex items-center justify-center px-5 py-3.5 rounded-xl text-sm sm:text-base font-semibold bg-white/12 hover:bg-white/20 text-white border border-white/25 transition-colors min-h-[48px]"
                 >
                   {t("nav.login")}
-                </Link>
-                <Link
-                  href="/calculator"
-                  className="inline-flex items-center justify-center px-3 py-3 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors"
-                >
-                  {t("calc.title")}
                 </Link>
               </div>
 

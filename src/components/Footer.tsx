@@ -55,9 +55,11 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-amber-300 mb-4">{t("footer.portal")}</h3>
             <ul className="space-y-2.5 text-sm">
+              <li><Link href="/join" className="hover:text-white transition-colors">Join (Publisher / Advertiser)</Link></li>
+              <li><Link href="/register/advertiser" className="hover:text-white transition-colors">Advertiser Registration</Link></li>
+              <li><Link href="/advertiser/dashboard" className="hover:text-white transition-colors">Advertiser Dashboard</Link></li>
               <li><Link href="/dashboard" className="hover:text-white transition-colors">{t("portal.dashboard")}</Link></li>
               <li><Link href="/promotion-center" className="hover:text-white transition-colors">{t("portal.promoCenter")}</Link></li>
-              <li><Link href="/submit-post" className="hover:text-white transition-colors">{t("portal.submitPost")}</Link></li>
               <li><Link href="/wallet" className="hover:text-white transition-colors">{t("portal.wallet")}</Link></li>
               <li><Link href="/activate" className="hover:text-white transition-colors">Activate Membership</Link></li>
             </ul>

@@ -150,7 +150,7 @@ export function Navbar({ dark = false }: { dark?: boolean }) {
                 {t("nav.login")}
               </Link>
               <Link
-                href="/register"
+                href="/join"
                 className="cta-primary px-4 py-2 text-sm inline-flex items-center justify-center"
               >
                 {t("nav.join")}
@@ -204,7 +204,7 @@ export function Navbar({ dark = false }: { dark?: boolean }) {
                 <Link href="/login" onClick={() => setOpen(false)} className="w-full text-center px-4 py-2.5 rounded-lg text-sm font-semibold border border-slate-300 text-slate-800 bg-white">
                   {t("nav.login")}
                 </Link>
-                <Link href="/register" onClick={() => setOpen(false)} className="w-full text-center px-4 py-2.5 rounded-lg text-sm font-semibold cta-primary">
+                <Link href="/join" onClick={() => setOpen(false)} className="w-full text-center px-4 py-2.5 rounded-lg text-sm font-semibold cta-primary">
                   {t("nav.join")} — Rs. 1,000
                 </Link>
               </>
