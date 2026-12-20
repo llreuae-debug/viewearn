@@ -107,6 +107,7 @@ export function Footer() {
                 { href: "/levels", label: "Creator Levels" },
                 { href: "/wallet", label: t("portal.wallet") },
                 { href: "/activate", label: "Activate Membership" },
+                { href: "/admin", label: "Admin Panel" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkCls}>
