@@ -243,40 +243,74 @@ export function HomeClient({
       </section>
 
       {/* How It Works */}
-      <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="max-w-2xl mb-12">
-          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">{t("flow.title")}</h2>
-          <p className="mt-2.5 text-slate-600">{t("flow.subtitle")}</p>
-        </div>
+      <section className="py-16 sm:py-20 ve-hero text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="max-w-2xl mb-12">
+            <h2 className="text-3xl font-extrabold text-white tracking-tight">{t("flow.title")}</h2>
+            <p className="mt-2.5 text-slate-200">{t("flow.subtitle")}</p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { step: "1", title: t("flow.step1.title"), desc: t("flow.step1.desc"), icon: Download },
-            { step: "2", title: t("flow.step2.title"), desc: t("flow.step2.desc"), icon: Share2 },
-            { step: "3", title: t("flow.step3.title"), desc: t("flow.step3.desc"), icon: Link2 },
-            { step: "4", title: t("flow.step4.title"), desc: t("flow.step4.desc"), icon: Wallet },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.step}
-                className="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between shadow-xs hover:-translate-y-1 transition-transform"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    <span className="text-xs font-bold font-[family-name:var(--font-mono)] text-slate-400">
-                      0{item.step}
-                    </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            {[
+              {
+                step: "1",
+                title: t("flow.step1.title"),
+                desc: t("flow.step1.desc"),
+                icon: Download,
+                badge: "from-[#2D8CFF] to-[#0A5CD6] border-blue-200/50",
+              },
+              {
+                step: "2",
+                title: t("flow.step2.title"),
+                desc: t("flow.step2.desc"),
+                icon: Share2,
+                badge: "from-[#2EC13A] to-[#1FA32A] border-emerald-200/50",
+              },
+              {
+                step: "3",
+                title: t("flow.step3.title"),
+                desc: t("flow.step3.desc"),
+                icon: Link2,
+                badge: "from-[#FFC83D] to-[#F5B316] border-amber-200/60 text-[#071B4D]",
+              },
+              {
+                step: "4",
+                title: t("flow.step4.title"),
+                desc: t("flow.step4.desc"),
+                icon: Wallet,
+                badge: "from-[#38BDF8] to-[#0284C7] border-sky-200/50",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="glass-card-step p-6 sm:p-7 flex flex-col justify-between h-full"
+                >
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`w-14 h-14 rounded-2xl bg-gradient-to-br border shadow-lg flex items-center justify-center shrink-0 ${item.badge}`}
+                      >
+                        <Icon className="w-7 h-7" strokeWidth={2.2} />
+                      </span>
+                      <span className="text-sm font-extrabold font-[family-name:var(--font-mono)] text-white/60">
+                        0{item.step}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-extrabold text-white mb-2">{item.title}</h3>
+                      <p className="text-sm text-slate-100/90 leading-relaxed">{item.desc}</p>
+                    </div>
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">{item.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                  <div className="pt-5 mt-5 border-t border-white/15 flex items-center justify-between text-[11px] font-bold text-amber-200/90">
+                    <span>Step 0{item.step}</span>
+                    <span className="w-2 h-2 rounded-full bg-[#2EC13A]" />
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
