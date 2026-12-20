@@ -84,8 +84,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="en" dir="ltr" data-intro-enabled="true" data-intro-days="7" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var d=document.documentElement;var q=new URLSearchParams(location.search);var c=navigator.connection||{};var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;var slow=c.saveData||/^(slow-)?2g$/.test(c.effectiveType||"");var fromSearch=false;try{if(document.referrer){fromSearch=/(^|\\.)(google|bing|yahoo|duckduckgo|yandex)\\./.test(new URL(document.referrer).hostname);}}catch(e){}var isHome=/^\\/(en|ur)?\\/?$/.test(location.pathname);var loggedIn=document.cookie.indexOf("ve_session=")>-1;var last=Number(localStorage.getItem("ve_intro_seen_v1")||0);var days=Number(d.dataset.introDays||7);var recent=last&&Date.now()-last<days*864e5;if(isHome&&!reduced&&!slow&&!fromSearch&&!loggedIn&&!recent&&!q.has("nointro")&&d.dataset.introEnabled!=="false"){d.setAttribute("data-intro","pending");}}catch(e){}})();`,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
