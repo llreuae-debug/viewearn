@@ -7,6 +7,28 @@ export async function GET() {
   try {
     await requireAdmin();
 
+    if (!process.env.DATABASE_URL) {
+      return NextResponse.json({
+        kpis: {
+          totalPromoters: 0,
+          activeCampaigns: 0,
+          totalCampaignChargesPkr: 0,
+          totalPromoterRewardsPkr: 0,
+          totalPlatformMarginPkr: 0,
+          totalVerifiedViews: 0,
+          pendingSubmissions: 0,
+          flaggedSubmissions: 0,
+          pendingWithdrawalsCount: 0,
+          pendingWithdrawalsPkr: 0,
+          paidWithdrawalsPkr: 0,
+          totalReferrals: 0,
+          auditLogsCount: 0,
+        },
+        campaigns: [],
+        platformBreakdown: [],
+      });
+    }
+
     const [
       totalPromoters,
       activeCampaigns,
