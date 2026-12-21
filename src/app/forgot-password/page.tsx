@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
   const [token, setToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [step, setStep] = useState<"request" | "reset" | "done">("request");
-  const [demoCode, setDemoCode] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
       if (!res.ok) setError(data.error || "Failed to request reset.");
       else {
         setMsg(data.message);
-        if (data.demoResetCode) setDemoCode(data.demoResetCode);
+        if (data.verificationCode) setVerificationCode(data.verificationCode);
         setStep("reset");
       }
     } finally {
@@ -76,9 +76,12 @@ export default function ForgotPasswordPage() {
 
           {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200">{error}</div>}
           {msg && <div className="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200">{msg}</div>}
-          {demoCode && step === "reset" && (
+          {verificationCode && step === "reset" && (
             <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900">
-              Demo Reset Code: <strong className="font-[family-name:var(--font-mono)] text-sm">{demoCode}</strong>
+              Your 6-Digit Reset Code:{" "}
+              <strong className="font-[family-name:var(--font-mono)] text-sm">
+                <bdi dir="ltr">{verificationCode}</bdi>
+              </strong>
             </div>
           )}
 
